@@ -26,12 +26,19 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 .btn.danger { background: var(--negative); color: #fff; border-color: var(--negative); }
 .acc-legal { margin-top: 16px; }
 
-/* Onboarding modal */
-dialog.onboard { max-width: 460px; width: calc(100vw - 32px); }
-dialog.onboard::backdrop { background: rgba(0, 0, 0, .45); }
-.ob-dots { display: flex; gap: 6px; margin-bottom: 14px; }
-.ob-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--control); }
-.ob-dot.on { background: var(--text); }
+/* First-run coachmark tour (his choice 2026-12-03: tooltips pointing at the real buttons, not a modal) */
+.cm-block { position: fixed; inset: 0; z-index: 70; }
+.cm-spot { position: fixed; z-index: 71; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(10, 10, 10, .55), 0 0 0 2px var(--surface); pointer-events: none; transition: top 200ms ease, left 200ms ease, width 200ms ease, height 200ms ease; }
+.cm-tip { position: fixed; z-index: 72; width: 280px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, .25); }
+.cm-tip p { margin: 0 0 12px; font-size: 14px; line-height: 20px; }
+.cm-tip::before { content: ""; position: absolute; left: var(--arrow-x, 20px); width: 10px; height: 10px; background: var(--surface); border: 1px solid var(--border); transform: translateX(-50%) rotate(45deg); }
+.cm-tip:not(.below)::before { bottom: -6px; border-top: 0; border-left: 0; }
+.cm-tip.below::before { top: -6px; border-bottom: 0; border-right: 0; }
+.cm-dots { display: flex; gap: 6px; margin-bottom: 10px; }
+.cm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--control); }
+.cm-dot.on { background: var(--text); }
+@media (max-width: 640px) { .cm-tip { width: calc(100vw - 32px); } }
+@media (prefers-reduced-motion: reduce) { .cm-spot { transition: none; } }
 
 /* Top bar (his request 2026-12-03: the duplicate name text was clutter) */
 #whoami { display: none !important; }

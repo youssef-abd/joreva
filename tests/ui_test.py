@@ -12,7 +12,7 @@ RUN = __import__("time").strftime("%H%M%S")  # fresh test accounts every run (th
 
 def dismiss_onboarding(pg):
     try:
-        pg.locator("dialog.onboard button:text('Skip')").click(timeout=2000)
+        pg.locator(".cm-block button:text('Skip')").click(timeout=2000)
     except Exception:
         pass
 
@@ -66,7 +66,29 @@ with sync_playwright() as p:
     pp.reload(); pp.wait_for_selector(".row", timeout=60000); pp.wait_for_timeout(800)
     checks.append(("the profile survives a reload (signed out, in this browser)", pp.locator(".row .fit.strong").count() > 0))
     aerr += perr
-    checks.append(("no page errors", not aerr and not berr))
+    tctx = b.new_context(viewport={"width": 1280, "height": 900}); tp = tctx.new_page(); terr = []
+    tp.on("pageerror", lambda x: terr.append(str(x)))
+    tp.goto(BASE + "/"); tp.wait_for_selector(".row", timeout=60000)
+    tp.evaluate("(sub) => fetch('/api/auth/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub, name: sub})})", "tour-ui-" + RUN)
+    tp.wait_for_timeout(600); tp.reload(); tp.wait_for_selector(".row", timeout=60000); tp.wait_for_timeout(800)
+    checks.append(("the tour starts on the first button", tp.locator(".cm-tip").count() == 1))
+    first_text = tp.locator(".cm-tip p").inner_text()
+    tp.locator(".cm-tip button:text('Next')").click(); tp.wait_for_timeout(150)
+    checks.append(("Next moves to the next button", tp.locator(".cm-dot.on").count() == 1 and tp.locator(".cm-tip p").inner_text() != first_text))
+    steps = 0
+    while tp.locator(".cm-tip button:text('Next')").count() and steps < 10:
+        tp.locator(".cm-tip button:text('Next')").click(); tp.wait_for_timeout(150); steps += 1
+    checks.append(("the tour ends on Sign in / Done", tp.locator(".cm-tip button:text('Done')").count() == 1))
+    pf = {"types": ["Backend"], "skills": ["Java"], "level": "intern"}
+    tp.evaluate("(pf) => fetch('/api/marks', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({prefs: {...state.prefs, profile: pf, t: Date.now()}})})", pf)
+    tp.wait_for_timeout(300)
+    tp.locator(".cm-tip button:text('Done')").click(); tp.wait_for_timeout(600)
+    checks.append(("the tour is gone and the account was marked onboarded", tp.locator(".cm-block").count() == 0))
+    tctx2 = b.new_context(viewport={"width": 1280, "height": 900}); tctx2.add_cookies(tctx.cookies())
+    tp2 = tctx2.new_page(); terr2 = []; tp2.on("pageerror", lambda x: terr2.append(str(x)))
+    tp2.goto(BASE + "/"); tp2.wait_for_selector(".row", timeout=60000); tp2.wait_for_timeout(1200)
+    checks.append(("a second device of the same account does not see the tour again", tp2.locator(".cm-block").count() == 0))
+    checks.append(("no page errors", not aerr and not berr and not terr and not terr2))
     b.close()
 for name, ok in checks:
     print(("ok   " if ok else "FAIL ") + name)
