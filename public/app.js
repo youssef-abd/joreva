@@ -62,7 +62,7 @@ async function api(method, body) {
 }
 function setSync(s) {
   state.sync = s;
-  $("syncbtn").textContent = { off: "Sync off", on: "Synced", err: "Sync failed, retry" }[s];
+  if ($("syncbtn")) $("syncbtn").textContent = { off: "Sync off", on: "Synced", err: "Sync failed, retry" }[s];
   const w = $("whoami");
   w.hidden = !(s === "on" && state.user);
   if (!w.hidden) {
