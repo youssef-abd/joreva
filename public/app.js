@@ -251,6 +251,7 @@ let toastTimer = 0, undoFn = null;
 function showToast(msg, undo) {
   $("tmsg").textContent = msg;
   undoFn = undo;
+  $("tundo").hidden = !undo;
   const t = $("toast");
   t.classList.remove("out");
   t.hidden = false;

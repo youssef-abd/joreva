@@ -355,3 +355,5 @@ dialog.sched { width: min(520px, calc(100vw - 32px)); }
   .row:not(.done):not(.pipe):hover .acts, .row:not(.done):not(.pipe).cur .acts, .row:not(.done):not(.pipe):focus-within .acts, .row:not(.done):not(.pipe).opened .acts { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .row .acts { transition: none; } }
+
+.legal { margin: 40px 0 0; color: var(--muted); font-size: 12px; text-align: center; } .legal a { color: inherit; }

@@ -11,6 +11,8 @@ const shortList = (a, max) => Array.isArray(a) && a.length <= max && a.every((x)
 export async function onRequest({ request, env }) {
   const uid = await userId(request, env);
   if (!uid) return json({ error: "signed out" }, 401);
+  const u = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(uid).first();
+  if (!u) return json({ error: "signed out" }, 401);  // a deleted account's cookie must not write orphan marks
   if (request.method === "GET") {
     const { results } = await env.DB.prepare("SELECT job_id, s, t, company, title, loc FROM marks WHERE user_id = ?").bind(uid).all();
     const marks = {};
@@ -20,7 +22,6 @@ export async function onRequest({ request, env }) {
       marks[r.job_id] = m;
     }
     const p = await env.DB.prepare("SELECT json FROM prefs WHERE user_id = ?").bind(uid).first();
-    const u = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(uid).first();
     await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").bind(Date.now(), uid).run();
     return json({ marks, prefs: p ? JSON.parse(p.json) : null, user: { id: uid, name: (u && u.name) || "", owner: false } });
   }
