@@ -23,6 +23,9 @@ export async function onRequest({ request, env }) {
     }
     const p = await env.DB.prepare("SELECT json FROM prefs WHERE user_id = ?").bind(uid).first();
     await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").bind(Date.now(), uid).run();
+    const day = new Date().toISOString().slice(0, 10);  // one "visit" line per user per day: the active-users count
+    await env.DB.prepare("INSERT INTO events (user_id, name, day, created_at) SELECT ?, 'visit', ?, ? WHERE NOT EXISTS (SELECT 1 FROM events WHERE user_id = ? AND name = 'visit' AND day = ?)")
+      .bind(uid, day, Date.now(), uid, day).run();
     return json({ marks, prefs: p ? JSON.parse(p.json) : null, user: { id: uid, name: (u && u.name) || "", owner: false } });
   }
   if (request.method !== "POST") return json({ error: "method" }, 405);

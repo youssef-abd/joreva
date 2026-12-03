@@ -28,7 +28,12 @@ def call(path, method="GET", body=None, cookie=None, origin=BASE):
     return r.status, json.loads(raw), sc.split(";")[0] if sc else None
 
 
+RUN = __import__("time").strftime("%H%M%S")  # fresh accounts every run (the local database keeps old ones); "boss" stays fixed: it is the local admin
+
+
 def login(sub, name):
+    if sub != "boss":
+        sub = sub + "-" + RUN
     st, b, c = call("/api/auth/test", "POST", {"sub": sub, "name": name, "email": sub + "@example.com"})
     assert st == 200 and c, (st, b)
     return c, b["user"]["id"]
@@ -72,9 +77,14 @@ st, _, gone = call("/api/account/delete", "POST", {"confirm": "DELETE"}, cookie=
 checks.append(("delete works and clears the cookie", st == 200 and gone == "jv="))
 checks.append(("the deleted account's old cookie can no longer read or write", call("/api/me", cookie=c)[0] == 401 and call("/api/marks", cookie=c)[0] == 401
                and call("/api/marks", "POST", {"id": "abcdef0123", "s": "applied", "t": 9}, cookie=c)[0] == 401))
-c2, cid2 = login("carol", "Carol")
+c2, cid2 = call("/api/auth/test", "POST", {"sub": "carol-" + RUN, "name": "Carol"})[2], None
+cid2 = call("/api/me", cookie=c2)[1]["user"]["id"]
 checks.append(("signing in again starts a fresh, empty account", cid2 != cid and call("/api/marks", cookie=c2)[1]["marks"] == {}))
 checks.append(("other users are untouched by a deletion", call("/api/me", cookie=b)[0] == 200))
+checks.append(("the admin figures are refused to a normal user", call("/api/admin/stats", cookie=b)[0] == 403))
+boss, _ = login("boss", "Boss")
+st, stats, _ = call("/api/admin/stats", cookie=boss)
+checks.append(("the owner gets the admin figures", st == 200 and stats["users"] >= 2 and len(stats["days"]) >= 30 and stats["active_today"] >= 1))
 st, _, clear = call("/api/logout", "POST", cookie=a)
 checks.append(("logout clears the cookie", st == 200 and clear == "jv="))
 checks.append(("a Google sign-in with a fake token is refused", call("/api/auth/google", "POST", {"credential": "a.b.c"})[0] == 401))

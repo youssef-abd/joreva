@@ -1,0 +1,50 @@
+// GET /api/admin/stats: usage figures for the owner only. The owner is the signed-in account whose Google id is listed in
+// the ADMIN_SUBS secret (comma separated). Everyone else gets 403. Figures come from the users, marks, prefs and events tables.
+import { json, userId } from "../../../lib/session.js";
+
+const DAY = 864e5;
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+export async function onRequestGet({ request, env }) {
+  const uid = await userId(request, env);
+  if (!uid) return json({ error: "signed out" }, 401);
+  const me = await env.DB.prepare("SELECT google_sub FROM users WHERE id = ?").bind(uid).first();
+  const admins = String(env.ADMIN_SUBS || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (!me || !admins.includes(me.google_sub)) return json({ error: "forbidden" }, 403);
+
+  const now = Date.now(), since30 = isoDay(now - 29 * DAY), since7 = isoDay(now - 6 * DAY), today = isoDay(now);
+  const one = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first()) || {};
+  const all = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results;
+
+  const users = (await one("SELECT COUNT(*) AS n FROM users")).n || 0;
+  const signups = await all("SELECT day, COUNT(*) AS n FROM events WHERE name = 'signup' AND day >= ? GROUP BY day", since30);
+  const active = await all("SELECT day, COUNT(DISTINCT user_id) AS n FROM events WHERE user_id IS NOT NULL AND day >= ? GROUP BY day", since30);
+  const days = [];
+  for (let t = now - 29 * DAY; t <= now + 1; t += DAY) {
+    const d = isoDay(t);
+    days.push({ day: d, signups: (signups.find((r) => r.day === d) || {}).n || 0, active: (active.find((r) => r.day === d) || {}).n || 0 });
+  }
+  const body = {
+    generated: new Date(now).toISOString(),
+    users,
+    signups_today: (signups.find((r) => r.day === today) || {}).n || 0,
+    new_today: (await one("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?", Date.parse(today + "T00:00:00Z"))).n || 0,
+    signups_total: (await one("SELECT COUNT(*) AS n FROM events WHERE name = 'signup'")).n || 0,
+    active_today: (active.find((r) => r.day === today) || {}).n || 0,
+    active_7: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE user_id IS NOT NULL AND day >= ?", since7)).n || 0,
+    active_30: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE user_id IS NOT NULL AND day >= ?", since30)).n || 0,
+    returned_week_later: (await one("SELECT COUNT(DISTINCT e.user_id) AS n FROM events e JOIN users u ON u.id = e.user_id WHERE e.created_at >= u.created_at + 7 * 86400000")).n || 0,
+    returned_any: (await one("SELECT COUNT(*) AS n FROM (SELECT user_id FROM events WHERE user_id IS NOT NULL GROUP BY user_id HAVING COUNT(DISTINCT day) >= 2)")).n || 0,
+    profiles: (await one("SELECT COUNT(*) AS n FROM prefs WHERE json LIKE '%\"profile\"%'")).n || 0,
+    marks_applied: (await one("SELECT COUNT(*) AS n FROM marks WHERE s = 'applied'")).n || 0,
+    marks_skipped: (await one("SELECT COUNT(*) AS n FROM marks WHERE s = 'skipped'")).n || 0,
+    users_with_marks: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM marks")).n || 0,
+    days,
+    feed: null,
+  };
+  try {
+    const f = await fetch(env.FEED_URL);
+    if (f.ok) { const d = await f.json(); body.feed = { generated: d.generated || "", roles: (d.jobs || []).length }; }
+  } catch (e) { /* shown as unknown */ }
+  return json(body);
+}
