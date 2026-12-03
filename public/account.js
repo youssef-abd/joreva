@@ -27,6 +27,7 @@
   document.body.append(signDlg, accDlg);
   $("signclose").addEventListener("click", () => signDlg.close());
   $("accclose").addEventListener("click", () => accDlg.close());
+  for (const d of [signDlg, accDlg]) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
 
   function signedIn(u) {
     me = u;

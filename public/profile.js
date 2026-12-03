@@ -42,6 +42,7 @@ function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Goo
     '<h3>Looking for</h3><div class="chips" id="pf-level"></div>' +
     '<div class="foot"><button class="btn text" type="button" id="pf-clear">Clear</button><button class="btn" type="button" id="pf-cancel">Cancel</button><button class="btn primary" type="button" id="pf-save">Save</button></div>';
   document.body.append(dlg);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   const LEVELS = [["intern", "Internship"], ["junior", "Junior job"], ["both", "Both"]];
   let draft = null;
 
