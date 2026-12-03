@@ -9,3 +9,31 @@ dialog.profile h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
 .chip-t.on { background: var(--text); color: var(--ground); border-color: var(--text); }
 .fit.strong { background: var(--hue); color: var(--ground); }
 @media (max-width: 640px) { .chip-t { height: 40px; } }
+
+/* Account dialog (his request 2026-12-03: slight redesign) */
+dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
+.acc-who { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; }
+.acc-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--text); color: var(--ground); display: grid; place-items: center; font-weight: 600; font-size: 18px; flex: none; }
+.acc-name { font-weight: 600; } .acc-email { font-size: 13px; }
+.acc-actions { border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; margin-bottom: 18px; }
+.acc-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 13px 16px; border: 0; background: var(--surface); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.acc-row + .acc-row { border-top: 1px solid var(--rule); }
+.acc-row:hover { background: var(--raised); }
+.acc-chev { color: var(--muted); }
+.acc-danger { border: 1px solid var(--negative); border-radius: var(--radius-card); padding: 2px 16px 14px; }
+.acc-danger summary { padding: 12px 0; cursor: pointer; color: var(--negative); font-weight: 500; }
+.acc-danger-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.btn.danger { background: var(--negative); color: #fff; border-color: var(--negative); }
+.acc-legal { margin-top: 16px; }
+
+/* Onboarding modal */
+dialog.onboard { max-width: 460px; width: calc(100vw - 32px); }
+dialog.onboard::backdrop { background: rgba(0, 0, 0, .45); }
+.ob-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+.ob-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--control); }
+.ob-dot.on { background: var(--text); }
+
+/* Top bar (his request 2026-12-03: the duplicate name text was clutter) */
+#whoami { display: none !important; }
+#signin { display: inline-flex; align-items: center; gap: 6px; }
+.sb-av { width: 18px; height: 18px; border-radius: 50%; background: var(--text); color: var(--ground); display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; flex: none; }

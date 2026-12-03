@@ -10,12 +10,20 @@ checks = []
 RUN = __import__("time").strftime("%H%M%S")  # fresh test accounts every run (the local database keeps the old ones)
 
 
+def dismiss_onboarding(pg):
+    try:
+        pg.locator("dialog.onboard button:text('Skip')").click(timeout=2000)
+    except Exception:
+        pass
+
+
 def session(b, sub):
     sub = sub + "-" + RUN
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda x: errs.append(str(x)))
     pg.goto(BASE + "/"); pg.wait_for_selector(".row", timeout=60000)
+    dismiss_onboarding(pg)
     pg.evaluate("(sub) => fetch('/api/auth/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub, name: sub})})", sub)
     pg.reload(); pg.wait_for_selector(".row", timeout=60000); pg.wait_for_timeout(1500)
     return ctx, pg, errs
@@ -24,14 +32,14 @@ def session(b, sub):
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True) if __import__("os").environ.get("JOREVA_BROWSER") == "chromium" else p.chromium.launch(channel="chrome", headless=True)
     actx, a, aerr = session(b, "alice-ui")
-    checks.append(("A sees Account after signing in", a.locator("#signin").text_content() == "Account"))
+    checks.append(("A sees Account after signing in", "Account" in (a.locator("#signin").text_content() or "") and a.locator("#signin .sb-av").count() == 1))
     first = a.locator(".row").first; rid = first.get_attribute("data-id")
     first.hover(); first.locator("button:text('Applied')").click(); a.wait_for_timeout(1500)
     checks.append(("the undo toast appears", "Applied" in (a.locator("#tmsg").text_content() or "")))
     a.reload(); a.wait_for_selector(".row", timeout=60000); a.wait_for_timeout(1500)
     checks.append(("after a reload the role is still applied", a.locator(f'.row[data-id="{rid}"]').count() == 0 or int(a.locator('[data-tab="applied"] .n').text_content() or 0) >= 1))
     a2 = actx.browser.new_context(viewport={"width": 390, "height": 844})
-    a2.add_cookies(actx.cookies()); p2 = a2.new_page(); p2.goto(BASE + "/"); p2.wait_for_selector(".row", timeout=60000); p2.wait_for_timeout(1500)
+    a2.add_cookies(actx.cookies()); p2 = a2.new_page(); p2.goto(BASE + "/"); p2.wait_for_selector(".row", timeout=60000); dismiss_onboarding(p2); p2.wait_for_timeout(1500)
     checks.append(("a second device of A sees the mark", int(p2.locator('[data-tab="applied"] .n').text_content() or 0) >= 1))
     bctx, bp, berr = session(b, "bob-ui")
     checks.append(("B sees nothing of A's", bp.locator('[data-tab="applied"] .n').text_content() == "0"))
@@ -41,7 +49,7 @@ with sync_playwright() as p:
     a.locator("#signin").click(); a.wait_for_timeout(300); a.locator("#accout").click(); a.wait_for_timeout(1000)
     checks.append(("sign out clears the marks on this browser", a.locator('[data-tab="applied"] .n').text_content() == "0" and a.locator("#signin").text_content() == "Sign in"))
     c3 = b.new_context(viewport={"width": 1280, "height": 900}); pp = c3.new_page(); perr = []; pp.on("pageerror", lambda x: perr.append(str(x)))
-    pp.goto(BASE + "/"); pp.wait_for_selector(".row", timeout=60000); pp.wait_for_timeout(800)
+    pp.goto(BASE + "/"); pp.wait_for_selector(".row", timeout=60000); dismiss_onboarding(pp); pp.wait_for_timeout(800)
     checks.append(("no match labels and a setup prompt before a profile", pp.locator(".row .fit").count() == 0 and pp.locator(".pf-ask").is_visible()))
     pp.locator(".pf-ask button").click(); pp.wait_for_timeout(300)
     pp.locator("#pf-types .chip-t:text-is('Fullstack')").click(); pp.locator("#pf-skills .chip-t:text-is('Java')").click(); pp.locator("#pf-save").click(); pp.wait_for_timeout(500)

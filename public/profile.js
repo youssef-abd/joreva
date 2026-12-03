@@ -72,6 +72,7 @@ function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Goo
   $("pf-clear").addEventListener("click", () => { dlg.close(); save(null); });
   $("pf-save").addEventListener("click", () => { dlg.close(); save({ types: draft.types, skills: draft.skills, level: draft.level }); });
   $("profilebtn").addEventListener("click", open);
+  window.jorevaOpenProfile = open;
 
   const ask = el("div", "pf-ask");
   const txt = el("span", null, "Tell Joreva what you are looking for, and it marks the roles that fit you.");

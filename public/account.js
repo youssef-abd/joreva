@@ -11,12 +11,19 @@
     '<p class="muted" id="acctmsg">We keep your name, your email and your marks. No tracking cookies. <a href="/privacy.html">Privacy</a></p>' +
     '<div class="foot"><button class="btn" type="button" id="signclose">Close</button></div>';
   const accDlg = document.createElement("dialog");
-  accDlg.innerHTML = '<h2>Account</h2><p id="accwho"></p>' +
-    '<p><a class="btn" id="accexport" href="/api/account/export" download="joreva-my-data.json">Download my data</a></p>' +
-    '<details id="accdel"><summary>Delete my account</summary><p>This deletes your account, your marks and your region choices for good. Type <strong>DELETE</strong> to confirm.</p>' +
-    '<input class="field" id="accconfirm" autocomplete="off" aria-label="Type DELETE to confirm"> <button class="btn" type="button" id="accdelete" disabled>Delete my account</button><p id="accdelmsg" role="status"></p></details>' +
-    '<p class="muted"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>' +
-    '<div class="foot"><button class="btn text" type="button" id="accout">Sign out</button><button class="btn" type="button" id="accclose">Close</button></div>';
+  accDlg.innerHTML =
+    '<div class="acc-who"><div class="acc-avatar" id="accavatar"></div><div><div class="acc-name" id="accname"></div><div class="acc-email muted" id="accemail"></div></div></div>' +
+    '<div class="acc-actions">' +
+    '<button class="acc-row" type="button" id="accprofile"><span>Edit profile</span><span class="acc-chev">›</span></button>' +
+    '<a class="acc-row" id="accexport" href="/api/account/export" download="joreva-my-data.json"><span>Download my data</span><span class="acc-chev">›</span></a>' +
+    '<button class="acc-row" type="button" id="accout"><span>Sign out</span><span class="acc-chev">›</span></button>' +
+    '</div>' +
+    '<details class="acc-danger" id="accdel"><summary>Delete my account</summary>' +
+    '<p class="muted">This deletes your account, your marks and your region choices for good.</p>' +
+    '<div class="acc-danger-row"><input class="field" id="accconfirm" autocomplete="off" placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm">' +
+    '<button class="btn danger" type="button" id="accdelete" disabled>Delete</button></div><p id="accdelmsg" role="status"></p></details>' +
+    '<p class="muted acc-legal"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>' +
+    '<div class="foot"><button class="btn" type="button" id="accclose">Close</button></div>';
   document.body.append(signDlg, accDlg);
   $("signclose").addEventListener("click", () => signDlg.close());
   $("accclose").addEventListener("click", () => accDlg.close());
@@ -24,7 +31,9 @@
   function signedIn(u) {
     me = u;
     state.user = { id: u.id, name: u.name, owner: false }; state.token = "session";
-    btn.textContent = "Account"; btn.dataset.mode = "out"; btn.title = "Signed in as " + (u.name || u.email || "you");
+    btn.textContent = "";
+    btn.append(el("span", "sb-av", ((u.name || u.email || "?")[0] || "?").toUpperCase()), document.createTextNode("Account"));
+    btn.dataset.mode = "out"; btn.title = "Signed in as " + (u.name || u.email || "you");
     pullAndPush();
   }
   function signedOut() {
@@ -61,10 +70,13 @@
     } catch (e) { $("acctmsg").textContent = "Google sign-in could not load. Check your connection or ad blocker."; }
   }
   function openAccount() {
-    $("accwho").textContent = "Signed in as " + [me.name, me.email].filter(Boolean).join(" · ");
+    $("accname").textContent = me.name || "";
+    $("accemail").textContent = me.email || "";
+    $("accavatar").textContent = ((me.name || me.email || "?")[0] || "?").toUpperCase();
     $("accconfirm").value = ""; $("accdelete").disabled = true; $("accdelmsg").textContent = ""; $("accdel").open = false;
     accDlg.showModal();
   }
+  $("accprofile").addEventListener("click", () => { accDlg.close(); window.jorevaOpenProfile && window.jorevaOpenProfile(); });
   $("accconfirm").addEventListener("input", (e) => { $("accdelete").disabled = e.target.value.trim() !== "DELETE"; });
   $("accdelete").addEventListener("click", async () => {
     $("accdelete").disabled = true; $("accdelmsg").textContent = "Deleting...";
@@ -80,5 +92,6 @@
     accDlg.close(); forgetHere(); signedOut();
   });
   btn.addEventListener("click", () => (btn.dataset.mode === "out" ? openAccount() : openSignIn()));
+  window.jorevaOpenSignIn = openSignIn;
   whoAmI();
 })();
