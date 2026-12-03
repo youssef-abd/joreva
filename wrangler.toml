@@ -6,3 +6,7 @@ compatibility_date = "2026-11-15"
 binding = "DB"
 database_name = "stage_desk"
 database_id = "fd0771bf-15dd-42dc-9e24-cf82d4f18389"
+
+[vars]
+# Google sign-in client (public by design; type Web, origin https://joreva.pages.dev, project in Google Auth Platform, Test mode)
+GOOGLE_CLIENT_ID = "700313679315-4k0a7sas3bqajugis26sq38ogjkrj2la.apps.googleusercontent.com"
