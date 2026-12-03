@@ -23,8 +23,14 @@ function jorevaShow(j) {  // replaces the desk's Fort / Moyen filter
   if (level === "intern" && jvJunior(j)) return false;
   if (level === "junior" && !jvJunior(j)) return false;
   if (state.fit === "strong") return jorevaScore(j) === 2;
+  if (state.fit === "sorted") return true;
   if (state.fit === "good") return jorevaScore(j) >= 1;
   return true;
+}
+
+function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Good then the rest; otherwise the desk order is kept
+  if (state.fit !== "sorted") return rows;
+  return rows.map((j, i) => [j, i]).sort((a, b) => jorevaScore(b[0]) - jorevaScore(a[0]) || a[1] - b[1]).map((x) => x[0]);
 }
 
 (() => {

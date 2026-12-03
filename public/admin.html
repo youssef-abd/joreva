@@ -46,10 +46,12 @@ details { margin-top: 18px; } table { border-collapse: collapse; font-variant-nu
     <div class="tiles" id="tiles"></div>
     <div class="charts"><div class="chart"><h2>People active per day</h2><div id="c-active"></div></div><div class="chart"><h2>Sign-ups per day</h2><div id="c-signups"></div></div></div>
     <details><summary>Table: the last 30 days</summary><table id="tbl"></table></details>
+    <details id="errbox"><summary>Latest errors</summary><table id="errs"></table></details>
   </div>
   <p class="muted" style="margin-top:24px"><a href="/">← Back to Joreva</a></p>
 </div>
 <div id="tip" hidden></div>
+<script src="/errors.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -96,11 +98,15 @@ async function load() {
     tile("Came back on another day", d.returned_any, "users active on 2 days or more"),
     tile("Profiles set", d.profiles, d.users ? Math.round((100 * d.profiles) / d.users) + "% of users" : ""),
     tile("Marks", d.marks_applied + d.marks_skipped, d.marks_applied + " applied · " + d.marks_skipped + " skipped · " + d.users_with_marks + " people"),
+    tile("Errors, last 7 days", d.errors_7, d.errors_7 ? "latest listed below" : "nothing broke"),
     tile("Roles in the feed", d.feed ? d.feed.roles : "?", d.feed ? "feed of " + d.feed.generated.replace("T", " ") : "feed unreachable")
   );
   bars($("c-active"), d.days, "active", "People active per day, last 30 days");
   bars($("c-signups"), d.days, "signups", "Sign-ups per day, last 30 days");
   const tb = $("tbl"); tb.append(Object.assign(el("tr"), { innerHTML: "<th>Day</th><th>Active</th><th>Sign-ups</th>" }));
+  const et = $("errs"); et.append(Object.assign(el("tr"), { innerHTML: "<th>When (UTC)</th><th>Where</th><th>What</th>" }));
+  (d.errors_recent || []).forEach((x) => { const tr = el("tr"); tr.append(el("td", null, new Date(x.created_at).toISOString().replace("T", " ").slice(0, 16)), el("td", null, x.source + " " + x.path), el("td", null, x.message.split("\n")[0].slice(0, 160))); et.append(tr); });
+  if (d.errors_7) $("errbox").open = true;
   d.days.slice().reverse().forEach((x) => { const tr = el("tr"); tr.append(el("td", null, x.day), el("td", null, String(x.active)), el("td", null, String(x.signups))); tb.append(tr); });
 }
 load();

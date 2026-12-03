@@ -8,7 +8,7 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = "http://localhost:8799"
+BASE = "http://127.0.0.1:8799"  # not localhost: Python tries IPv6 first and each call then waits about 2 s
 checks = []
 
 
@@ -85,6 +85,11 @@ checks.append(("the admin figures are refused to a normal user", call("/api/admi
 boss, _ = login("boss", "Boss")
 st, stats, _ = call("/api/admin/stats", cookie=boss)
 checks.append(("the owner gets the admin figures", st == 200 and stats["users"] >= 2 and len(stats["days"]) >= 30 and stats["active_today"] >= 1))
+codes = [call("/api/err", "POST", {"message": "test error " + RUN, "where": "/test"})[0] for _ in range(65)]  # 65 > 2 windows of 30: a minute boundary cannot hide the limit
+checks.append(("page errors are accepted, then rate-limited", codes[0] == 200 and 429 in codes))
+checks.append(("errors from another site are refused", call("/api/err", "POST", {"message": "x"}, origin="https://evil.example")[0] == 403))
+st, stats, _ = call("/api/admin/stats", cookie=boss)
+checks.append(("the admin page lists the error", st == 200 and stats["errors_7"] >= 1 and any(("test error " + RUN) in e["message"] for e in stats["errors_recent"])))
 st, _, clear = call("/api/logout", "POST", cookie=a)
 checks.append(("logout clears the cookie", st == 200 and clear == "jv="))
 checks.append(("a Google sign-in with a fake token is refused", call("/api/auth/google", "POST", {"credential": "a.b.c"})[0] == 401))

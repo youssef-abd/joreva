@@ -61,7 +61,7 @@
       <details class="regions" id="regions"><summary class="field">Regions</summary><div class="regions-list" id="regions-list"></div></details>
       <select class="field" id="place" aria-label="Place"><option value="all">Places</option></select>
       <select class="field" id="rtype" aria-label="Role type"><option value="">Type</option></select>
-      <select class="field" id="fit" aria-label="Match"><option value="all">Match</option><option value="strong">Strong</option><option value="good">Good or strong</option></select>
+      <select class="field" id="fit" aria-label="Match"><option value="all">Match</option><option value="sorted">Strong first</option><option value="strong">Strong only</option><option value="good">Good or strong</option></select>
       <input class="field" id="q" type="search" placeholder="Search" aria-label="Search company or title">
     </div>
   </div>
@@ -73,6 +73,7 @@
 </main>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
 
+<script src="errors.js"></script>
 <script src="dup.js"></script>
 <script src="app.js"></script>
 <script src="profile.js"></script>

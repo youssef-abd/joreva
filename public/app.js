@@ -789,7 +789,7 @@ function render() {
     list.append(card);
   };
   for (const d of days) {
-    const g = rows.filter((j) => dayOf(j) === d);
+    const g = jorevaSort(rows.filter((j) => dayOf(j) === d));
     if (state.tab !== "new") g.sort((a, b) => markTime(b) - markTime(a));
     group(d ? fmtDay(d) : "Earlier (from your tracker)", g, d);
   }

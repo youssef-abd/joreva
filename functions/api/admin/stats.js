@@ -1,6 +1,6 @@
 // GET /api/admin/stats: usage figures for the owner only. The owner is the signed-in account whose Google id is listed in
 // the ADMIN_SUBS secret (comma separated). Everyone else gets 403. Figures come from the users, marks, prefs and events tables.
-import { json, userId } from "../../../lib/session.js";
+import { json, userId, allow, tooMany } from "../../../lib/session.js";
 
 const DAY = 864e5;
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -11,6 +11,7 @@ export async function onRequestGet({ request, env }) {
   const me = await env.DB.prepare("SELECT google_sub FROM users WHERE id = ?").bind(uid).first();
   const admins = String(env.ADMIN_SUBS || "").split(",").map((x) => x.trim()).filter(Boolean);
   if (!me || !admins.includes(me.google_sub)) return json({ error: "forbidden" }, 403);
+  if (!(await allow(env, "admin:" + uid, 30))) return tooMany();
 
   const now = Date.now(), since30 = isoDay(now - 29 * DAY), since7 = isoDay(now - 6 * DAY), today = isoDay(now);
   const one = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first()) || {};
@@ -41,6 +42,8 @@ export async function onRequestGet({ request, env }) {
     users_with_marks: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM marks")).n || 0,
     days,
     feed: null,
+    errors_7: (await one("SELECT COUNT(*) AS n FROM errors WHERE day >= ?", since7)).n || 0,
+    errors_recent: await all("SELECT source, path, message, created_at FROM errors ORDER BY created_at DESC LIMIT 10"),
   };
   try {
     const f = await fetch(env.FEED_URL);

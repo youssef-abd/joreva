@@ -22,7 +22,7 @@ def session(b, sub):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome", headless=True)
+    b = p.chromium.launch(headless=True) if __import__("os").environ.get("JOREVA_BROWSER") == "chromium" else p.chromium.launch(channel="chrome", headless=True)
     actx, a, aerr = session(b, "alice-ui")
     checks.append(("A sees Account after signing in", a.locator("#signin").text_content() == "Account"))
     first = a.locator(".row").first; rid = first.get_attribute("data-id")
@@ -50,6 +50,11 @@ with sync_playwright() as p:
     pp.select_option("#fit", "strong"); pp.wait_for_timeout(300)
     rows = pp.locator("#list .row").count(); strong = pp.locator("#list .row .fit.strong").count()
     checks.append(("the Strong filter shows only Strong roles", rows > 0 and rows == strong))
+    pp.select_option("#fit", "sorted"); pp.wait_for_timeout(300)
+    first_day = pp.locator("#list .card").first.locator(".row")
+    labels = [("Strong" if first_day.nth(i).locator(".fit.strong").count() else "Good" if first_day.nth(i).locator(".fit").count() else "") for i in range(first_day.count())]
+    order = [{"Strong": 2, "Good": 1, "": 0}[x] for x in labels]
+    checks.append(("Strong first sorts the day: Strong, then Good, then the rest", order == sorted(order, reverse=True) and pp.locator("#list .row").count() > rows))
     pp.reload(); pp.wait_for_selector(".row", timeout=60000); pp.wait_for_timeout(800)
     checks.append(("the profile survives a reload (signed out, in this browser)", pp.locator(".row .fit.strong").count() > 0))
     aerr += perr

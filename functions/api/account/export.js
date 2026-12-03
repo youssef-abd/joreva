@@ -1,9 +1,10 @@
 // GET /api/account/export: everything Joreva keeps about the signed-in user, as a JSON file (GDPR access and portability).
-import { json, userId } from "../../../lib/session.js";
+import { json, userId, allow, tooMany } from "../../../lib/session.js";
 
 export async function onRequestGet({ request, env }) {
   const uid = await userId(request, env);
   if (!uid) return json({ error: "signed out" }, 401);
+  if (!(await allow(env, "export:" + uid, 10))) return tooMany();
   const user = await env.DB.prepare("SELECT email, name, created_at, last_seen_at FROM users WHERE id = ?").bind(uid).first();
   if (!user) return json({ error: "signed out" }, 401);
   const marks = (await env.DB.prepare("SELECT job_id, s AS status, t AS marked_at, company, title, loc AS place FROM marks WHERE user_id = ? ORDER BY t").bind(uid).all()).results;

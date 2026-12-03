@@ -2,7 +2,7 @@
 // /api/status, so the page code is shared: GET -> {marks: {id: {s, t, company?, title?, loc?}}, prefs, user};
 // POST {id, s, t, company?, title?, loc?} (s = "new" removes the mark) or POST {prefs: {hidden, seen, t}}.
 // Every query is filtered by the session's user id: a user can only ever read or change their own rows.
-import { json, userId, sameOrigin, event } from "../../lib/session.js";
+import { json, userId, sameOrigin, event, allow, tooMany } from "../../lib/session.js";
 
 const STATES = new Set(["applied", "skipped", "new"]);
 const MAX_MARKS = 5000;
@@ -13,6 +13,7 @@ export async function onRequest({ request, env }) {
   if (!uid) return json({ error: "signed out" }, 401);
   const u = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(uid).first();
   if (!u) return json({ error: "signed out" }, 401);  // a deleted account's cookie must not write orphan marks
+  if (!(await allow(env, (request.method === "GET" ? "read:" : "write:") + uid, request.method === "GET" ? 60 : 120))) return tooMany();
   if (request.method === "GET") {
     const { results } = await env.DB.prepare("SELECT job_id, s, t, company, title, loc FROM marks WHERE user_id = ?").bind(uid).all();
     const marks = {};
