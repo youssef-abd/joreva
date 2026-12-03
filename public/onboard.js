@@ -77,13 +77,13 @@
   }
 
   (async () => {
-    if (store.get(KEY)) return;  // seen on this browser already (signed out, or before signing in)
+    const force = new URLSearchParams(location.search).has("tour");  // ?tour=1 replays it for testing, signed in or not
+    if (store.get(KEY) && !force) return;  // seen on this browser already (signed out, or before signing in)
     try {
       const me = await fetch("/api/me", { cache: "no-store" });
       if (me.ok) {
         signedIn = true;
-        const r = await fetch("/api/marks", { cache: "no-store" });
-        if (r.ok) { const d = await r.json(); if (d.prefs && d.prefs.onboarded) { store.set(KEY, "1"); return; } }
+        if (!force) { const r = await fetch("/api/marks", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.prefs && d.prefs.onboarded) { store.set(KEY, "1"); return; } } }
       }
     } catch (e) { /* offline: fall back to the local, per-browser flag */ }
     start();
