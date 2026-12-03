@@ -1,0 +1,66 @@
+"""Phase 2 checks against a LOCAL Joreva (never the live site): accounts, isolation between users, write protections.
+Start the local server first, from the joreva folder:
+  npx wrangler@3 d1 migrations apply stage_desk --local
+  npx wrangler@3 pages dev public --port 8799      (.dev.vars must hold SESSION_SECRET and ALLOW_TEST_LOGIN=1)
+Then: python tests/api_test.py"""
+import json
+import sys
+import urllib.error
+import urllib.request
+
+BASE = "http://localhost:8799"
+checks = []
+
+
+def call(path, method="GET", body=None, cookie=None, origin=BASE):
+    h = {"content-type": "application/json"}
+    if origin:
+        h["origin"] = origin
+    if cookie:
+        h["cookie"] = cookie
+    req = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body is not None else None, method=method, headers=h)
+    try:
+        r = urllib.request.urlopen(req, timeout=20)
+    except urllib.error.HTTPError as e:
+        r = e
+    raw = r.read().decode() or "{}"
+    sc = r.headers.get("set-cookie") or ""
+    return r.status, json.loads(raw), sc.split(";")[0] if sc else None
+
+
+def login(sub, name):
+    st, b, c = call("/api/auth/test", "POST", {"sub": sub, "name": name, "email": sub + "@example.com"})
+    assert st == 200 and c, (st, b)
+    return c, b["user"]["id"]
+
+
+a, aid = login("alice", "Alice")
+b, bid = login("bob", "Bob")
+checks.append(("two different users", aid != bid))
+checks.append(("me works for A", call("/api/me", cookie=a)[1].get("user", {}).get("name") == "Alice"))
+checks.append(("signed out GET is refused", call("/api/marks")[0] == 401))
+checks.append(("a forged cookie is refused", call("/api/marks", cookie=a[:-4] + "AAAA")[0] == 401))
+checks.append(("a cookie of user A cannot be renamed to user B", call("/api/marks", cookie="jv=" + bid + a[len("jv=") + len(aid):])[0] == 401))
+st, _, _ = call("/api/marks", "POST", {"id": "0123456789", "s": "applied", "t": 1000, "company": "Acme"}, cookie=a)
+checks.append(("A marks a role", st == 200))
+checks.append(("A reads it back", call("/api/marks", cookie=a)[1]["marks"].get("0123456789", {}).get("s") == "applied"))
+checks.append(("B does not see A's mark", call("/api/marks", cookie=b)[1]["marks"] == {}))
+call("/api/marks", "POST", {"id": "0123456789", "s": "new", "t": 2000}, cookie=b)
+checks.append(("B removing the same id does not touch A's mark", "0123456789" in call("/api/marks", cookie=a)[1]["marks"]))
+checks.append(("a write from another site is refused", call("/api/marks", "POST", {"id": "0123456789", "s": "skipped", "t": 3000}, cookie=a, origin="https://evil.example")[0] == 403))
+checks.append(("a write with no origin is refused", call("/api/marks", "POST", {"id": "0123456789", "s": "skipped", "t": 3000}, cookie=a, origin=None)[0] == 403))
+checks.append(("an older click does not overwrite a newer one", call("/api/marks", "POST", {"id": "0123456789", "s": "skipped", "t": 500}, cookie=a)[0] == 200
+               and call("/api/marks", cookie=a)[1]["marks"]["0123456789"]["s"] == "applied"))
+checks.append(("a bad id is refused", call("/api/marks", "POST", {"id": "../x", "s": "applied", "t": 1}, cookie=a)[0] == 400))
+call("/api/marks", "POST", {"prefs": {"hidden": ["Grand Est"], "seen": [], "t": 10}}, cookie=a)
+checks.append(("prefs are kept per user", call("/api/marks", cookie=a)[1]["prefs"]["hidden"] == ["Grand Est"] and call("/api/marks", cookie=b)[1]["prefs"] is None))
+call("/api/marks", "POST", {"id": "0123456789", "s": "new", "t": 4000}, cookie=a)
+checks.append(("A can remove their own mark", "0123456789" not in call("/api/marks", cookie=a)[1]["marks"]))
+st, _, clear = call("/api/logout", "POST", cookie=a)
+checks.append(("logout clears the cookie", st == 200 and clear == "jv="))
+checks.append(("a Google sign-in with a fake token is refused", call("/api/auth/google", "POST", {"credential": "a.b.c"})[0] == 401))
+for name, ok in checks:
+    print(("ok   " if ok else "FAIL ") + name)
+bad = sum(not ok for _, ok in checks)
+print("joreva api test:", "ALL PASSED" if not bad else f"{bad} FAILED")
+sys.exit(1 if bad else 0)

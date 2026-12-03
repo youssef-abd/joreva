@@ -56,7 +56,7 @@ function saveMarks() {
   store.set("jd-marks", JSON.stringify(state.marks));
 }
 async function api(method, body) {
-  const r = await fetch("/api/status", { method, headers: { "content-type": "application/json", "x-token": state.token }, body: body ? JSON.stringify(body) : void 0 });
+  const r = await fetch("/api/marks", { method, headers: { "content-type": "application/json", "x-token": state.token }, body: body ? JSON.stringify(body) : void 0 });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
@@ -108,19 +108,6 @@ async function pullAndPush() {
   }
 }
 async function loadTracker() {
-  try {
-    const r = await fetch("/api/tracker", { headers: { "x-token": state.token }, cache: "no-store" });
-    if (!r.ok) return;
-    const t = await r.json();
-    if (!t.pipeline || !t.pipeline.length && !t.friend) return;
-    state.tracker = t;
-    state.trackerApplied = new Set(t.applied_ids || []);
-    state.trackerRejected = new Set(t.rejected_ids || []);
-    $("tab-pipeline").hidden = !t.pipeline.length;
-    $("n-pipeline").textContent = t.pipeline.length;
-    render();
-  } catch (e) {
-  }
 }
 function setCur(id) {
   state.cur = id;
@@ -181,13 +168,7 @@ function stageOf(j) {
   const r = rows.find((x) => ids.includes(x.id));
   return r ? r.status : "applied";
 }
-function stageSync(id, stage) {
-  if (!state.token || !state.user) return;
-  const j = state.jobs.find((x) => x.id === id || (x.alias || []).includes(id)) || savedAsRow((state.saved || []).find((o) => savedIdsOf(o).includes(id))) || {};
-  fetch("/api/stage", { method: "POST", headers: { "content-type": "application/json", "x-token": state.token }, body: JSON.stringify({ id, stage, t: Date.now(), title: (j.title || "").slice(0, 120), company: (j.company || "").slice(0, 80), loc: (j.location || "").slice(0, 80) }) }).then((r) => {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return loadTracker();
-  }).catch(() => setSync("err"));
+function stageSync() {
 }
 const cityKey = (loc) => String(loc || "").split(",")[0].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/\bst\b\.?-?/g, "saint ").replace(/[^a-z]+/g, " ").replace(/\b(e|eme|er)\b/g, " ").replace(/\s+/g, " ").trim();
 function visible(ignoreCity) {
