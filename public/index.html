@@ -2,19 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("jd-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Joreva">
 <title>Joreva</title>
-<style>
-:root { --bg: #f2f4f7; --ink: #0a0a0a; --muted: #5a5f66; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f1114; --ink: #ececec; --muted: #a3a8b0; color-scheme: dark; } }
-html, body { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; padding: 24px; }
-h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em; }
-p { margin: 0; color: var(--muted); }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='4' width='16' height='2.4' fill='%230a0a0a'/%3E%3Crect x='2' y='9' width='11' height='2.4' fill='%230a0a0a'/%3E%3Crect x='2' y='14' width='6' height='2.4' fill='%231d5fbf'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main><h1>Joreva</h1><p>The job you are looking for, without the noise. Coming soon.</p></main>
+<header class="bar"><div class="bar-in">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="2.4" fill="currentColor"/><rect x="2" y="9" width="11" height="2.4" fill="currentColor"/><rect x="2" y="14" width="6" height="2.4" style="fill:var(--hue)"/></svg>
+    <strong>Joreva</strong>
+    <span class="scope">Internships and junior roles, without the noise</span>
+  </div>
+  <div class="stamp">
+    <span class="updated num" id="updated"></span>
+    <span class="whoami" id="whoami" hidden></span>
+    <button class="btn text" id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
+  </div>
+</div></header>
+
+<main class="canvas">
+  <div class="title-row">
+    <div>
+      <h1 id="title">New roles</h1>
+      <p class="updated num updated2" id="updated2"></p>  <!-- phone only: the top-right Updated is hidden there -->
+      <p class="finding" id="finding">Loading the latest run.</p>
+      <p class="run num" id="run"></p>
+      <p class="run num" id="visits" hidden></p>
+      <p class="run num" id="friends" hidden></p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <div class="tabs" role="tablist" aria-label="Status">
+      <button class="tab" role="tab" data-tab="new" aria-selected="true">To review<span class="n num" id="n-new"></span></button>
+      <button class="tab" role="tab" data-tab="applied" aria-selected="false">Applied<span class="n num" id="n-applied"></span></button>
+      <button class="tab" role="tab" data-tab="skipped" aria-selected="false">Skipped<span class="n num" id="n-skipped"></span></button>
+      <button class="tab" role="tab" data-tab="pipeline" id="tab-pipeline" aria-selected="false" hidden>Pipeline<span class="n num" id="n-pipeline"></span></button>
+      <button class="tab" role="tab" data-tab="saved" id="tab-saved" aria-selected="false" hidden>Saved<span class="n num" id="n-saved"></span></button>
+    </div>
+    <div class="filters">
+      <button class="field mapbtn" id="mapbtn" type="button" aria-expanded="false" aria-controls="mapbox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.2 4.5 8.5 4.5 8.5s4.5-5.3 4.5-8.5A4.5 4.5 0 0 0 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg><span id="maplab">Map</span></button>
+      <details class="regions" id="regions"><summary class="field">Regions</summary><div class="regions-list" id="regions-list"></div></details>
+      <select class="field" id="place" aria-label="Place"><option value="all">Places</option></select>
+      <select class="field" id="rtype" aria-label="Role type"><option value="">Type</option></select>
+      <select class="field" id="fit" aria-label="Title match"><option value="all">Fit</option><option value="high">Fort</option><option value="medium">Moyen</option><option value="junior">Junior (CH)</option><option value="junior_fr">Junior (FR)</option></select>
+      <input class="field" id="q" type="search" placeholder="Search" aria-label="Search company or title">
+    </div>
+  </div>
+
+  <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
+
+  <div id="list" aria-live="polite"></div>
+</main>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
+
+<script src="dup.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
