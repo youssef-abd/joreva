@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="joreva.css">
 </head>
 <body>
 <header class="bar"><div class="bar-in">
@@ -29,6 +30,7 @@
   <div class="stamp">
     <span class="updated num" id="updated"></span>
     <span class="whoami" id="whoami" hidden></span>
+    <button class="btn text" id="profilebtn" type="button">Profile</button>
     <button class="btn text" id="signin" type="button">Sign in</button>
     <button class="btn text" id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
   </div>
@@ -59,7 +61,7 @@
       <details class="regions" id="regions"><summary class="field">Regions</summary><div class="regions-list" id="regions-list"></div></details>
       <select class="field" id="place" aria-label="Place"><option value="all">Places</option></select>
       <select class="field" id="rtype" aria-label="Role type"><option value="">Type</option></select>
-      <select class="field" id="fit" aria-label="Title match"><option value="all">Fit</option><option value="high">Fort</option><option value="medium">Moyen</option><option value="junior">Junior (CH)</option><option value="junior_fr">Junior (FR)</option></select>
+      <select class="field" id="fit" aria-label="Match"><option value="all">Match</option><option value="strong">Strong</option><option value="good">Good or strong</option></select>
       <input class="field" id="q" type="search" placeholder="Search" aria-label="Search company or title">
     </div>
   </div>
@@ -73,6 +75,7 @@
 
 <script src="dup.js"></script>
 <script src="app.js"></script>
+<script src="profile.js"></script>
 <script src="account.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+/* Joreva-only styles (not copied from the desk): profile dialog, the setup prompt, the Strong match label. */
+.pf-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: var(--gap); padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.pf-ask[hidden] { display: none; }
+dialog.profile { max-width: 640px; width: calc(100vw - 32px); }
+dialog.profile h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-t { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--control); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 13px; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 120ms; }
+.chip-t:active { transform: scale(.97); }
+.chip-t.on { background: var(--text); color: var(--ground); border-color: var(--text); }
+.fit.strong { background: var(--hue); color: var(--ground); }
+@media (max-width: 640px) { .chip-t { height: 40px; } }

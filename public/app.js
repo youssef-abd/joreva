@@ -174,7 +174,7 @@ const cityKey = (loc) => String(loc || "").split(",")[0].normalize("NFD").replac
 function visible(ignoreCity) {
   const q = state.q.trim().toLowerCase();
   const hid = new Set(state.prefs.hidden);
-  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && (state.fit === "all" ? j.fit !== "junior_fr" : j.fit === state.fit) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype || (j.role_type || "").split(" / ").includes(state.rtype)) && (!q || (j.title + " " + j.company).toLowerCase().includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
+  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && jorevaShow(j) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype || (j.role_type || "").split(" / ").includes(state.rtype)) && (!q || (j.title + " " + j.company).toLowerCase().includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
 }
 const isRejected = (j) => [j.id, ...j.alias || []].some((k) => state.trackerRejected.has(k));
 function findCopies() {
@@ -307,7 +307,10 @@ function rowFor(j) {
   const row = el("div", "row" + (done ? " done" : "") + (st === "skipped" ? " compact" : "") + (!done && state.opened.has(j.id) ? " opened" : ""));
   row.dataset.id = j.id;
   const who = el("div", "who"), t = el("span", "t");
-  t.append(el("span", "fit", j.fit === "saved" ? "Saved" : j.fit === "high" ? "Fort" : j.fit === "junior" || j.fit === "junior_fr" ? "Junior" : "Moyen"));
+  {
+    const f = jorevaFit(j);
+    if (f) t.append(el("span", "fit" + (f === "Strong" ? " strong" : ""), f));
+  }
   if (!done && state.fresh.has(j.id)) t.append(el("span", "new-badge", "New"));
   if (j.german) t.append(el("span", "crowd-badge", "German"));
   if (j.closed && !done) t.append(el("span", "closed-badge", "Candidatures fermées"));

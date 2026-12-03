@@ -54,6 +54,10 @@ checks.append(("an older click does not overwrite a newer one", call("/api/marks
 checks.append(("a bad id is refused", call("/api/marks", "POST", {"id": "../x", "s": "applied", "t": 1}, cookie=a)[0] == 400))
 call("/api/marks", "POST", {"prefs": {"hidden": ["Grand Est"], "seen": [], "t": 10}}, cookie=a)
 checks.append(("prefs are kept per user", call("/api/marks", cookie=a)[1]["prefs"]["hidden"] == ["Grand Est"] and call("/api/marks", cookie=b)[1]["prefs"] is None))
+prof = {"types": ["Backend"], "skills": ["Java"], "level": "intern"}
+checks.append(("a profile is saved with the regions", call("/api/marks", "POST", {"prefs": {"hidden": [], "seen": [], "t": 20, "profile": prof}}, cookie=a)[0] == 200
+               and call("/api/marks", cookie=a)[1]["prefs"].get("profile") == prof))
+checks.append(("a bad profile is refused", call("/api/marks", "POST", {"prefs": {"hidden": [], "t": 30, "profile": {"types": "x", "skills": [], "level": "boss"}}}, cookie=a)[0] == 400))
 call("/api/marks", "POST", {"id": "0123456789", "s": "new", "t": 4000}, cookie=a)
 checks.append(("A can remove their own mark", "0123456789" not in call("/api/marks", cookie=a)[1]["marks"]))
 c, cid = login("carol", "Carol")
