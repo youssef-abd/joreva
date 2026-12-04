@@ -783,7 +783,7 @@ function render() {
   }
 }
 function buildPlaces() {
-  const names = { unknown: "Lieu inconnu" };
+  const names = { unknown: "Lieu inconnu", "Ile-de-France": "Île-de-France", "Lyon et Rhone-Alpes": "Auvergne-Rhône-Alpes", "Provence-Côte d'Azur": "Provence-Alpes-Côte d'Azur", "Bretagne hors Rennes": "Bretagne (hors Rennes)" };
   const n = {};
   state.jobs.forEach((j) => {
     const k = j.place || "unknown";
