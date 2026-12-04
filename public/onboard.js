@@ -6,12 +6,11 @@
   const KEY = "jd-onboarded";
 
   const STEPS = [
-    { sel: "#title", text: "Bienvenue sur Joreva. Des stages et alternances en informatique en France, rassemblés depuis LinkedIn, Indeed, les sites d'entreprises et d'autres sources -- doublons et annonces expirées retirés." },
-    { sel: "#profilebtn", text: "Indique ici ce que tu cherches : le type de poste, ta stack, stage ou alternance." },
-    { sel: "#fit", text: "Une fois ton profil réglé, utilise Correspondance pour ne voir que tes offres, ou trier les meilleures d'abord." },
-    { sel: "#mapbtn", text: "Vois les offres sur une carte de France, groupées par ville." },
-    { sel: ".row:not(.done)", text: "Ouvre une offre, ou marque-la Postulé ou Ignorer directement depuis la ligne." },
-    { sel: "#signin", text: "Connecte-toi pour garder ton profil et tes réponses sur tous tes appareils." },
+    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou alternance." },
+    { sel: "#fit", text: "Puis filtre sur tes offres, ou les meilleures d'abord." },
+    { sel: ".row:not(.done) a.btn", text: "Ouvrir : tu vas sur l'annonce et tu postules." },
+    { sel: ".row:not(.done) button.btn:not(.text)", text: "Une fois postulé, clique Postulé ici pour la cocher. Pareil pour les autres." },
+    { sel: "#signin", text: "Connecte-toi pour garder tout ça sur tous tes appareils." },
   ];
 
   let i = 0, ro = null, signedIn = false;
