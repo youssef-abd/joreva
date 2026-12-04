@@ -25,13 +25,13 @@
   <div class="brand">
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="2.4" fill="currentColor"/><rect x="2" y="9" width="11" height="2.4" fill="currentColor"/><rect x="2" y="14" width="6" height="2.4" style="fill:var(--hue)"/></svg>
     <strong>Joreva</strong>
-    <span class="scope">Internships and junior roles, without the noise</span>
+    <span class="scope">Stages et alternances en informatique, sans le bruit</span>
   </div>
   <div class="stamp">
     <span class="updated num" id="updated"></span>
     <span class="whoami" id="whoami" hidden></span>
-    <button class="btn text" id="profilebtn" type="button">Profile</button>
-    <button class="btn text" id="signin" type="button">Sign in</button>
+    <button class="btn text" id="profilebtn" type="button">Profil</button>
+    <button class="btn text" id="signin" type="button">Se connecter</button>
     <button class="btn text" id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
   </div>
 </div></header>
@@ -39,9 +39,9 @@
 <main class="canvas">
   <div class="title-row">
     <div>
-      <h1 id="title">New roles</h1>
+      <h1 id="title">Nouvelles offres</h1>
       <p class="updated num updated2" id="updated2"></p>  <!-- phone only: the top-right Updated is hidden there -->
-      <p class="finding" id="finding">Loading the latest run.</p>
+      <p class="finding" id="finding">Chargement de la dernière mise à jour.</p>
       <p class="run num" id="run"></p>
       <p class="run num" id="visits" hidden></p>
       <p class="run num" id="friends" hidden></p>
@@ -49,20 +49,20 @@
   </div>
 
   <div class="tools">
-    <div class="tabs" role="tablist" aria-label="Status">
-      <button class="tab" role="tab" data-tab="new" aria-selected="true">To review<span class="n num" id="n-new"></span></button>
-      <button class="tab" role="tab" data-tab="applied" aria-selected="false">Applied<span class="n num" id="n-applied"></span></button>
-      <button class="tab" role="tab" data-tab="skipped" aria-selected="false">Skipped<span class="n num" id="n-skipped"></span></button>
+    <div class="tabs" role="tablist" aria-label="Statut">
+      <button class="tab" role="tab" data-tab="new" aria-selected="true">À examiner<span class="n num" id="n-new"></span></button>
+      <button class="tab" role="tab" data-tab="applied" aria-selected="false">Candidatures<span class="n num" id="n-applied"></span></button>
+      <button class="tab" role="tab" data-tab="skipped" aria-selected="false">Ignorées<span class="n num" id="n-skipped"></span></button>
       <button class="tab" role="tab" data-tab="pipeline" id="tab-pipeline" aria-selected="false" hidden>Pipeline<span class="n num" id="n-pipeline"></span></button>
       <button class="tab" role="tab" data-tab="saved" id="tab-saved" aria-selected="false" hidden>Saved<span class="n num" id="n-saved"></span></button>
     </div>
     <div class="filters">
-      <button class="field mapbtn" id="mapbtn" type="button" aria-expanded="false" aria-controls="mapbox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.2 4.5 8.5 4.5 8.5s4.5-5.3 4.5-8.5A4.5 4.5 0 0 0 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg><span id="maplab">Map</span></button>
-      <details class="regions" id="regions"><summary class="field">Regions</summary><div class="regions-list" id="regions-list"></div></details>
-      <select class="field" id="place" aria-label="Place"><option value="all">Places</option></select>
-      <select class="field" id="rtype" aria-label="Role type"><option value="">Type</option></select>
-      <select class="field" id="fit" aria-label="Match"><option value="all">Match</option><option value="sorted">Strong first</option><option value="strong">Strong only</option><option value="good">Good or strong</option></select>
-      <input class="field" id="q" type="search" placeholder="Search" aria-label="Search company or title">
+      <button class="field mapbtn" id="mapbtn" type="button" aria-expanded="false" aria-controls="mapbox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.2 4.5 8.5 4.5 8.5s4.5-5.3 4.5-8.5A4.5 4.5 0 0 0 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg><span id="maplab">Carte</span></button>
+      <details class="regions" id="regions"><summary class="field">Régions</summary><div class="regions-list" id="regions-list"></div></details>
+      <select class="field" id="place" aria-label="Lieu"><option value="all">Lieux</option></select>
+      <select class="field" id="rtype" aria-label="Type de poste"><option value="">Type</option></select>
+      <select class="field" id="fit" aria-label="Correspondance"><option value="all">Correspondance</option><option value="sorted">Les meilleures d'abord</option><option value="strong">Forte seulement</option><option value="good">Bonne ou forte</option></select>
+      <input class="field" id="q" type="search" placeholder="Rechercher" aria-label="Rechercher une entreprise ou un titre">
     </div>
   </div>
 

@@ -44,7 +44,7 @@ const safeUrl = (u) => {
     return "";
   }
 };
-const fmtDay = (iso) => iso === (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA") ? "Today" : (/* @__PURE__ */ new Date(iso + "T12:00:00")).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const fmtDay = (iso) => iso === (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA") ? "Aujourd'hui" : (/* @__PURE__ */ new Date(iso + "T12:00:00")).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 const statusOf = (id, alias) => {
   for (const k of [id, ...alias || []]) {
     if (state.marks[k] && state.marks[k].s) return state.marks[k].s;
@@ -193,24 +193,24 @@ function twinOf(j) {
 }
 const INTERN_TITLE = /\bstages?\b|stagiaire|\bintern\b|internship|trainee|praktik|alternan|apprenti|working student|summer student|\bpfe\b|fin d.[eé]tudes/i;
 function postedLabel(p, portal) {
-  if (!p) return portal === "wttj" ? "date unknown" : "";
+  if (!p) return portal === "wttj" ? "date inconnue" : "";
   const d = /* @__PURE__ */ new Date(p + "T00:00:00"), now = /* @__PURE__ */ new Date(), days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 864e5);
   if (isNaN(days)) return "";
-  if (days <= 0) return "posted today";
-  if (days < 14) return "posted " + days + "d ago";
-  return "posted " + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (days <= 0) return "publiée aujourd'hui";
+  if (days < 14) return "publiée il y a " + days + "j";
+  return "publiée le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 function expBadge(x) {
   if (!x) return null;
-  if (x === "ok") return el("span", "exp-badge ok", "Beginner OK");
+  if (x === "ok") return el("span", "exp-badge ok", "Débutant OK");
   if (x === "junior") return el("span", "exp-badge ok", "Junior");
-  if (x === "exp") return el("span", "exp-badge req", "Experienced");
-  if (/^\d+$/.test(x)) return el("span", "exp-badge req", x + "+ yr" + (x === "1" ? "" : "s") + " exp");
+  if (x === "exp") return el("span", "exp-badge req", "Expérimenté");
+  if (/^\d+$/.test(x)) return el("span", "exp-badge req", x + "+ ans d'exp.");
   return null;
 }
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 const daysSince = (iso) => Math.max(0, Math.floor((Date.now() - /* @__PURE__ */ new Date(iso + "T12:00:00")) / 864e5));
-const agoDays = (n) => n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago";
+const agoDays = (n) => n === 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours";
 const trackerRow = (j) => {
   const ids = [j.id, ...j.alias || []];
   return (state.tracker && state.tracker.pipeline || []).find((x) => ids.includes(x.id));
@@ -226,11 +226,11 @@ const hasStages = () => !!(state.tracker && state.tracker.pipeline);
 function doneCol(j, st) {
   const iso = doneDay(j), n = iso ? daysSince(iso) : null, box = el("div", "doneinfo");
   if (st === "skipped") {
-    box.append(el("span", "sub num", n == null ? "Skipped" : "Skipped " + agoDays(n)));
+    box.append(el("span", "sub num", n == null ? "Ignorée" : "Ignorée " + agoDays(n)));
     return box;
   }
   const stage = stageOf(j), waiting = stage === "applied" && n != null && n >= 7 && hasStages();
-  box.append(el("span", "num", n == null ? "Applied (your tracker)" : "Applied " + agoDays(n)));
+  box.append(el("span", "num", n == null ? "Candidature" : "Candidature " + agoDays(n)));
   const sub = el("span", "sub num");
   if (iso) sub.append(iso);
   if (stage !== "applied") sub.append(" ", el("span", "stagechip " + stage, STAGE_LABEL[stage] || stage));
@@ -274,7 +274,7 @@ $("tundo").addEventListener("click", () => {
 function answer(id, s) {
   const j = state.jobs.find((x) => x.id === id || (x.alias || []).includes(id)), ids = j ? [j.id, ...j.alias || []] : [id];
   mark(id, s);
-  showToast((s === "applied" ? "Applied" : "Skipped") + " · " + (j && j.company || "role"), () => ids.forEach((k) => {
+  showToast((s === "applied" ? "Candidature envoyée" : "Ignorée") + " · " + (j && j.company || "ce rôle"), () => ids.forEach((k) => {
     if (state.marks[k]) mark(k, "new");
   }));
 }
@@ -309,56 +309,44 @@ function rowFor(j) {
   const who = el("div", "who"), t = el("span", "t");
   {
     const f = jorevaFit(j);
-    if (f) t.append(el("span", "fit" + (f === "Strong" ? " strong" : ""), f));
+    if (f) t.append(el("span", "fit" + (f === "Forte" ? " strong" : ""), f));
   }
-  if (!done && state.fresh.has(j.id)) t.append(el("span", "new-badge", "New"));
-  if (j.german) t.append(el("span", "crowd-badge", "German"));
+  if (!done && state.fresh.has(j.id)) t.append(el("span", "new-badge", "Nouveau"));
+  if (j.german) t.append(el("span", "crowd-badge", "Allemand"));
   if (j.closed && !done) t.append(el("span", "closed-badge", "Candidatures fermées"));
-  if ((j.applicants || 0) >= 100) t.append(el("span", "crowd-badge", "100+ applicants"));
-  if (j.reposted) t.append(el("span", "crowd-badge", "Reposted"));
-  if (j.embedded) t.append(el("span", "crowd-badge", "Embedded / C++"));
-  if (j.old_post && !j.reposted) t.append(el("span", "crowd-badge", "Old posting"));
-  if (j.off_profile) t.append(el("span", "crowd-badge", "Off profile"));
+  if ((j.applicants || 0) >= 100) t.append(el("span", "crowd-badge", "100+ candidats"));
+  if (j.reposted) t.append(el("span", "crowd-badge", "Republiée"));
+  if (j.embedded) t.append(el("span", "crowd-badge", "Embarqué / C++"));
+  if (j.old_post && !j.reposted) t.append(el("span", "crowd-badge", "Annonce ancienne"));
+  if (j.off_profile) t.append(el("span", "crowd-badge", "Hors profil"));
   if (j.apply === "easy") t.append(el("span", "easy-badge", "Candidature simplifiée"));
   if (j.salary) t.append(el("span", "sal-badge" + (j.salary === "Non rémunéré" ? " unpaid" : ""), j.salary));
   const xb = INTERN_TITLE.test(j.title || "") || j.fit === "junior" || j.fit === "junior_fr" ? null : expBadge(j.exp);
   if (xb) t.append(xb);
   t.append(document.createTextNode(j.title));
-  const pl = j.posted ? postedLabel(j.posted, j.portal) : j.li_posted ? postedLabel(j.li_posted, j.portal).replace("posted ", "posted ~") : postedLabel("", j.portal);
+  const pl = j.posted ? postedLabel(j.posted, j.portal) : j.li_posted ? postedLabel(j.li_posted, j.portal).replace("publiée ", "publiée ~") : postedLabel("", j.portal);
   const meta = el("span", "m");
   meta.append(document.createTextNode([j.company, j.location, pl, j.portal + (j.also && j.also.length ? " +" + j.also.join(" +") : ""), !done && j.start ? "starts " + j.start.replace(/^début /, "") : ""].filter(Boolean).join(" · ")));
   who.append(t, meta);
   const copy = !done && state.dup.get(j.id);
-  if (copy) who.append(el("span", "m dupnote", "Applied? " + [copy.company, copy.title, copy.city || "city unknown"].join(" · ")));
+  if (copy) who.append(el("span", "m dupnote", "Déjà postulé ? " + [copy.company, copy.title, copy.city || "ville inconnue"].join(" · ")));
   const twin = !done && !copy && twinOf(j);
-  if (twin) who.append(el("span", "m dupnote", "Same text as " + (twin.status === "new" ? "" : twin.status + ": ") + [twin.row.company || "company unknown", twin.row.title, twin.row.location].filter(Boolean).join(" · ")));
+  if (twin) who.append(el("span", "m dupnote", "Même texte que " + (twin.status === "new" ? "" : twin.status + " : ") + [twin.row.company || "entreprise inconnue", twin.row.title, twin.row.location].filter(Boolean).join(" · ")));
   const acts = el("div", "acts");
   const url = safeUrl(j.url);
   if (done) {
     if (url) {
-      const a = el("a", "btn", "Open");
+      const a = el("a", "btn", "Ouvrir");
       a.href = url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       acts.append(a);
     }
     const m = [j.id, ...j.alias || []].map((k) => state.marks[k]).find(Boolean);
-    if (m && st === "applied" && state.token && state.user) {
-      const sel = el("select", "field stage");
-      sel.setAttribute("aria-label", "Application stage");
-      Object.entries(STAGE_LABEL).forEach(([v, l]) => {
-        const o = el("option", null, l);
-        o.value = v;
-        sel.append(o);
-      });
-      sel.value = stageOf(j);
-      sel.onchange = () => stageSync(j.id, sel.value);
-      acts.append(sel);
-    }
     if (j.offer) {
       const moved = savedLines(j.offer).some((r) => r.status !== "applied" && r.status !== "drafted");
       if (!moved) {
-        const u = el("button", "btn text", "Undo");
+        const u = el("button", "btn text", "Annuler");
         u.type = "button";
         u.onclick = () => {
           u.disabled = true;
@@ -367,7 +355,7 @@ function rowFor(j) {
         acts.append(u);
       }
     } else if (m) {
-      const undo = el("button", "btn text", "Undo");
+      const undo = el("button", "btn text", "Annuler");
       undo.type = "button";
       undo.onclick = () => [j.id, ...j.alias || []].forEach((k) => {
         if (state.marks[k]) mark(k, "new");
@@ -376,17 +364,17 @@ function rowFor(j) {
     }
   } else {
     if (url) {
-      const a = el("a", "btn", "Open");
+      const a = el("a", "btn", "Ouvrir");
       a.href = url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.addEventListener("click", () => setOpened(j.id));
       acts.append(a);
     }
-    const ap = el("button", "btn" + (state.opened.has(j.id) ? " nudge" : ""), "Applied");
+    const ap = el("button", "btn" + (state.opened.has(j.id) ? " nudge" : ""), "Postulé");
     ap.type = "button";
     ap.onclick = () => answer(j.id, "applied");
-    const sk = el("button", "btn text", "Skip");
+    const sk = el("button", "btn text", "Ignorer");
     sk.type = "button";
     sk.onclick = () => answer(j.id, "skipped");
     acts.append(ap, sk);
@@ -616,8 +604,8 @@ function renderPanel() {
     const rows = visible(true).filter((x) => state.cityKeys.includes(cityKey(x.location)) && (state.tab === "pipeline" || statusOf(x.id, x.alias) === state.tab)).sort((a, b2) => (b2.fit === "high") - (a.fit === "high") || (b2.pos || 0) - (a.pos || 0));
     const fort = rows.filter((x) => x.fit === "high").length, name = (m.cities[state.city] || {}).name || "";
     const t = el("div");
-    t.append(el("h3", null, name + (state.cityKeys.length > 1 ? " and around" : "")), el("div", "sub", rows.length + (rows.length === 1 ? " role" : " roles") + (fort ? " · " + fort + " Fort" : "")));
-    const b = el("button", "btn", "All cities");
+    t.append(el("h3", null, name + (state.cityKeys.length > 1 ? " et ses environs" : "")), el("div", "sub", rows.length + (rows.length === 1 ? " offre" : " offres") + (fort ? " · " + fort + " Fort" : "")));
+    const b = el("button", "btn", "Toutes les villes");
     b.type = "button";
     b.addEventListener("click", () => {
       state.city = "";
@@ -626,12 +614,12 @@ function renderPanel() {
     });
     head.append(t, b);
     rows.slice(0, 30).forEach((j) => body.append(rowFor(j)));
-    if (!rows.length) body.append(el("div", "pmore", "Nothing here with the current filters."));
-    if (rows.length > 30) body.append(el("div", "pmore", "Showing the 30 best of " + rows.length + ". All of them are in the list below the map."));
+    if (!rows.length) body.append(el("div", "pmore", "Rien ici avec les filtres actuels."));
+    if (rows.length > 30) body.append(el("div", "pmore", "Les 30 meilleures sur " + rows.length + ". Elles sont toutes dans la liste sous la carte."));
   } else {
     const top = mapClusters((MAP.svg.getBoundingClientRect().width || 640) / m.w).sort((a, b) => b.n - a.n), total = top.reduce((a, c) => a + c.n, 0), max = top.length ? top[0].n : 1;
     const t = el("div");
-    t.append(el("h3", null, "Roles by city"), el("div", "sub", total + " roles on the map. Pick a city to see and manage them here."));
+    t.append(el("h3", null, "Offres par ville"), el("div", "sub", total + " offres sur la carte. Choisis une ville pour les voir ici."));
     head.append(t);
     top.slice(0, 14).forEach((c) => {
       const r = el("button", "crow");
@@ -689,7 +677,7 @@ async function renderMap() {
   const box = $("mapbox"), on = box.dataset.open === "1" && state.tab !== "pipeline";
   box.hidden = !on;
   $("mapbtn").setAttribute("aria-expanded", String(on));
-  $("maplab").textContent = state.city && state.mapdata ? "Map: " + ((state.mapdata.cities[state.city] || {}).name || "") : "Map";
+  $("maplab").textContent = state.city && state.mapdata ? "Carte : " + ((state.mapdata.cities[state.city] || {}).name || "") : "Carte";
   if (!on) return;
   if (!state.mapdata) {
     try {
@@ -734,33 +722,33 @@ function render() {
   const hid = new Set(state.prefs.hidden);
   const all = state.jobs.filter((j) => statusOf(j.id, j.alias) === "new" && !j.closed && !isCopy(j) && !hid.has(j.place || "unknown"));
   const core = all.filter((j) => (j.good || []).some((g) => CORE.test(g))).length;
-  $("finding").textContent = all.length ? all.length + " to review, " + (core ? core + " mention" + (core === 1 ? "s" : "") + " Java, Spring or Kafka." : "none mention Java, Spring or Kafka.") : "Nothing to review. The next run adds new roles.";
+  $("finding").textContent = all.length ? all.length + " à examiner, " + (core ? core + " mentionne" + (core === 1 ? "" : "nt") + " Java, Spring ou Kafka." : "aucune ne mentionne Java, Spring ou Kafka.") : "Rien à examiner. La prochaine mise à jour ajoutera des offres.";
   const nClosed = state.jobs.filter((j) => j.closed && statusOf(j.id, j.alias) === "new" && !hid.has(j.place || "unknown")).length;
-  if (state.tab === "new" && nClosed) $("finding").textContent += " " + nClosed + " closed " + (nClosed === 1 ? "role is" : "roles are") + " hidden.";
+  if (state.tab === "new" && nClosed) $("finding").textContent += " " + nClosed + (nClosed === 1 ? " offre fermée est masquée." : " offres fermées sont masquées.");
   const nCopy = state.jobs.filter((j) => isCopy(j) && !j.closed && !hid.has(j.place || "unknown")).length;
-  if (state.tab === "new" && nCopy) $("finding").textContent += " " + nCopy + (nCopy === 1 ? " copy of a role you already answered is hidden." : " copies of roles you already answered are hidden.");
+  if (state.tab === "new" && nCopy) $("finding").textContent += " " + nCopy + (nCopy === 1 ? " doublon d'une offre déjà répondue est masqué." : " doublons d'offres déjà répondues sont masqués.");
   const r = state.run, nf = all.filter((j) => state.fresh.has(j.id)).length;
   state.runNf = nf;
   renderRunLine();
   const list = $("list");
   list.textContent = "";
-  const T = { new: "New roles", applied: "Applied", skipped: "Skipped", pipeline: "Pipeline", saved: "Saved offers" };
-  $("title").textContent = T[state.tab] || "New roles";
+  const T = { new: "Nouvelles offres", applied: "Candidatures", skipped: "Ignorées", pipeline: "Suivi", saved: "Offres enregistrées" };
+  $("title").textContent = T[state.tab] || "Nouvelles offres";
   document.title = state.tab === "new" ? "Joreva" : T[state.tab] + " · Joreva";
   if (state.tab === "pipeline") return renderPipeline(list);
   if (state.tab === "saved") return renderSaved(list);
   const rows = v.filter((j) => statusOf(j.id, j.alias) === state.tab).concat(extra.filter((j) => j.savedState === state.tab));
   if (state.tab !== "new") {
     const wait = state.tab === "applied" && hasStages() ? rows.filter((j) => stageOf(j) === "applied" && doneDay(j) && daysSince(doneDay(j)) >= 7).length : 0;
-    $("finding").textContent = state.tab === "applied" ? rows.length ? rows.length + " applied" + (wait ? ", " + wait + " with no reply for 7 days or more." : ".") : "Nothing marked as applied yet." : rows.length ? rows.length + " skipped. They stay out of your review list; Undo brings one back." : "Nothing skipped.";
+    $("finding").textContent = state.tab === "applied" ? rows.length ? rows.length + " candidature" + (rows.length === 1 ? "" : "s") + "." : "Aucune candidature pour l'instant." : rows.length ? rows.length + " ignorée" + (rows.length === 1 ? "" : "s") + ". Elles restent hors de ta liste ; Annuler permet de les remettre." : "Rien d'ignoré.";
     if (state.tab === "applied" && rows.length) {
       const wk = rows.filter((j) => doneDay(j) && daysSince(doneDay(j)) < 7).length;
-      const cells = hasStages() ? [["No reply, 7+ days", wait, wait > 0], ["Applied", rows.length], ["Interviews", rows.filter((j) => stageOf(j) === "interview").length], ["Offers", rows.filter((j) => stageOf(j) === "offer").length]] : [["Applied", rows.length], ["In the last 7 days", wk]];
+      const cells = hasStages() ? [["No reply, 7+ days", wait, wait > 0], ["Applied", rows.length], ["Interviews", rows.filter((j) => stageOf(j) === "interview").length], ["Offers", rows.filter((j) => stageOf(j) === "offer").length]] : [["Candidatures", rows.length], ["Ces 7 derniers jours", wk]];
       list.append(tally(cells));
     }
   }
   if (!rows.length) {
-    list.append(el("div", "empty", { new: "Nothing to review in this view.", applied: "No applications marked yet.", skipped: "No skipped roles." }[state.tab]));
+    list.append(el("div", "empty", { new: "Rien à examiner ici.", applied: "Aucune candidature pour l'instant.", skipped: "Rien d'ignoré." }[state.tab]));
     return;
   }
   const dayOf = (j) => state.tab === "new" ? j.first_seen : doneDay(j);
@@ -769,7 +757,7 @@ function render() {
   const group = (label, g, d) => {
     const folds = state.tab === "new" && d && ageInDays(d) >= FOLD_AFTER && !state.q.trim() && !state.city && state.place === "all", open = !folds || state.openDays.has(d);
     const head = el(folds ? "button" : "div", "group" + (folds ? " fold" : ""));
-    head.append(el("span", "num", label), el("span", "num", g.length + (g.length === 1 ? " role" : " roles")));
+    head.append(el("span", "num", label), el("span", "num", g.length + (g.length === 1 ? " offre" : " offres")));
     if (folds) {
       head.type = "button";
       head.dataset.day = d;
@@ -791,11 +779,11 @@ function render() {
   for (const d of days) {
     const g = jorevaSort(rows.filter((j) => dayOf(j) === d));
     if (state.tab !== "new") g.sort((a, b) => markTime(b) - markTime(a));
-    group(d ? fmtDay(d) : "Earlier (from your tracker)", g, d);
+    group(d ? fmtDay(d) : "Plus tôt", g, d);
   }
 }
 function buildPlaces() {
-  const names = { unknown: "Place unknown" };
+  const names = { unknown: "Lieu inconnu" };
   const n = {};
   state.jobs.forEach((j) => {
     const k = j.place || "unknown";
@@ -811,22 +799,22 @@ function buildPlaces() {
     cb.type = "checkbox";
     cb.checked = !hid.has(k);
     cb.addEventListener("change", () => setRegion(k, cb.checked));
-    lab.append(cb, el("span", null, names[k] || (k === "Autre" ? "Other places" : k)), el("span", "n", String(n[k] || 0)));
+    lab.append(cb, el("span", null, names[k] || (k === "Autre" ? "Autres lieux" : k)), el("span", "n", String(n[k] || 0)));
     box.append(lab);
   });
-  const rs = $("regions").querySelector("summary"), lbl = el("span", "lbl", "Regions");
+  const rs = $("regions").querySelector("summary"), lbl = el("span", "lbl", "Régions");
   rs.textContent = "";
   rs.append(lbl);
   if (hid.size) {
-    lbl.append(el("span", "long", " (" + hid.size + " hidden)"), el("span", "short", " · " + hid.size));
-    rs.title = hid.size + " hidden";
+    lbl.append(el("span", "long", " (" + hid.size + " masquées)"), el("span", "short", " · " + hid.size));
+    rs.title = hid.size + " masquées";
   } else rs.removeAttribute("title");
   const sel = $("place");
   sel.length = 1;
   order.filter((k) => n[k]).forEach((k) => {
     const o = document.createElement("option");
     o.value = k;
-    o.textContent = (names[k] || (k === "Autre" ? "Other places" : k)) + " (" + n[k] + ")";
+    o.textContent = (names[k] || (k === "Autre" ? "Autres lieux" : k)) + " (" + n[k] + ")";
     sel.append(o);
   });
   buildTypes();
@@ -899,7 +887,7 @@ function dataAge() {
 }
 function renderRunLine() {
   const r = state.run || {}, nf = state.runNf || 0, a = dataAge();
-  $("run").textContent = (nf ? nf + " new since your last visit. " : "") + (r.total ? "Last run: " + r.total.toLocaleString("en-GB") + " results, " + (r.seen || 0).toLocaleString("en-GB") + " already seen, " + (r.area || 0) + " outside the area" + (a ? ", finished " + (a.m < 2 ? "just now" : a.m < 60 ? a.m + " min ago" : a.m < 1440 ? Math.round(a.m / 60) + " h ago" : Math.round(a.m / 1440) + " d ago") : "") + "." : "");
+  $("run").textContent = (nf ? nf + " nouvelle" + (nf === 1 ? "" : "s") + " depuis ta dernière visite. " : "") + (r.total ? "Last run: " + r.total.toLocaleString("en-GB") + " results, " + (r.seen || 0).toLocaleString("en-GB") + " already seen, " + (r.area || 0) + " outside the area" + (a ? ", finished " + (a.m < 2 ? "just now" : a.m < 60 ? a.m + " min ago" : a.m < 1440 ? Math.round(a.m / 60) + " h ago" : Math.round(a.m / 1440) + " d ago") : "") + "." : "");
 }
 function showUpdated() {
   const a = dataAge(), el2 = $("updated");
@@ -908,8 +896,8 @@ function showUpdated() {
     return;
   }
   const m = a.m;
-  el2.textContent = "Updated " + (m < 2 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago");
-  el2.title = a.d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  el2.textContent = m < 2 ? "Mis à jour à l'instant" : "Mis à jour il y a " + (m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " j");
+  el2.title = a.d.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
   el2.classList.toggle("stale", m > 26 * 60);
   const el22 = $("updated2");
   if (el22) {
@@ -936,14 +924,14 @@ async function load() {
     pullAndPush();
   } catch (e) {
     const box = el("div", "card err");
-    box.append(el("span", null, "Couldn't load the roles. Last good data is unavailable."));
-    const b = el("button", "btn", "Retry");
+    box.append(el("span", null, "Impossible de charger les offres. Les dernières données ne sont pas disponibles."));
+    const b = el("button", "btn", "Réessayer");
     b.type = "button";
     b.onclick = load;
     box.append(b);
     $("list").textContent = "";
     $("list").append(box);
-    $("finding").textContent = "The latest run could not be loaded.";
+    $("finding").textContent = "Les dernières données n'ont pas pu être chargées.";
   }
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
@@ -1025,14 +1013,14 @@ async function refreshData() {
 }
 async function pullRefresh() {
   PULL.busy = true;
-  pullShow(PULL.need, "Refreshing", "busy");
-  let text = "Updated";
+  pullShow(PULL.need, "Actualisation", "busy");
+  let text = "Mis à jour";
   try {
     if (navigator.onLine === false) throw new Error("offline");
     await refreshData();
-    if (state.sync === "err") text = "Roles updated, sync failed";
+    if (state.sync === "err") text = "Offres à jour, synchro échouée";
   } catch (e) {
-    text = navigator.onLine === false ? "You are offline" : "Could not refresh";
+    text = navigator.onLine === false ? "Hors ligne" : "Échec de l'actualisation";
   }
   pullShow(PULL.need, text, "done");
   setTimeout(() => {
@@ -1049,7 +1037,7 @@ function pullMove(e) {
   }
   if (e.cancelable) e.preventDefault();
   PULL.d = Math.max(0, dy) * 0.5;
-  pullShow(PULL.d, PULL.d >= PULL.need ? "Release to refresh" : "Pull to refresh", PULL.d >= PULL.need ? "ready" : "");
+  pullShow(PULL.d, PULL.d >= PULL.need ? "Relâche pour actualiser" : "Tire pour actualiser", PULL.d >= PULL.need ? "ready" : "");
 }
 function pullEnd(cancel) {
   document.removeEventListener("touchmove", pullMove);

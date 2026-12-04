@@ -17,7 +17,7 @@ function jorevaScore(j) {  // 2 strong, 1 good, 0 none
   if ((kind || !p.types.length) && (skill || !p.skills.length) && (p.types.length || p.skills.length)) return 2;
   return kind || skill ? 1 : 0;
 }
-function jorevaFit(j) { const s = jorevaScore(j); return s === 2 ? "Strong" : s === 1 ? "Good" : ""; }
+function jorevaFit(j) { const s = jorevaScore(j); return s === 2 ? "Forte" : s === 1 ? "Bonne" : ""; }  // "Forte"/"Bonne": the displayed French word IS the CSS-class trigger too (see port_joreva.py)
 function jorevaMine(t) { const p = jvProfile(); return !!(p && p.skills && p.skills.includes(t)); }  // which of a role's chips belong to THIS user's own stack, replacing the desk's hardcoded Java/Spring highlight
 function jorevaShow(j) {  // replaces the desk's Fort / Moyen filter
   const p = jvProfile(), level = (p && p.level) || "intern";
@@ -37,14 +37,14 @@ function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Goo
 (() => {
   const dlg = document.createElement("dialog");
   dlg.className = "profile";
-  dlg.innerHTML = '<h2>What are you looking for?</h2><p class="muted">30 seconds. Joreva then marks the roles that fit you as Strong or Good. You can change it any time.</p>' +
-    '<h3>Kind of role</h3><div class="chips" id="pf-types"></div>' +
-    '<h3>Your stack</h3><div class="chips" id="pf-skills"></div>' +
-    '<h3>Looking for</h3><div class="chips" id="pf-level"></div>' +
-    '<div class="foot"><button class="btn text" type="button" id="pf-clear">Clear</button><button class="btn" type="button" id="pf-cancel">Cancel</button><button class="btn primary" type="button" id="pf-save">Save</button></div>';
+  dlg.innerHTML = '<h2>Que cherches-tu ?</h2><p class="muted">30 secondes. Joreva marque ensuite les offres qui te correspondent, Forte ou Bonne. Tu peux changer ça à tout moment.</p>' +
+    '<h3>Type de poste</h3><div class="chips" id="pf-types"></div>' +
+    '<h3>Ta stack</h3><div class="chips" id="pf-skills"></div>' +
+    '<h3>Tu cherches</h3><div class="chips" id="pf-level"></div>' +
+    '<div class="foot"><button class="btn text" type="button" id="pf-clear">Effacer</button><button class="btn" type="button" id="pf-cancel">Annuler</button><button class="btn primary" type="button" id="pf-save">Enregistrer</button></div>';
   document.body.append(dlg);
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  const LEVELS = [["intern", "Internship"], ["junior", "Junior job"], ["both", "Both"]];
+  const LEVELS = [["intern", "Stage"], ["junior", "Premier emploi (CDI)"], ["both", "Les deux"]];
   let draft = null;
 
   function chip(label, on, click) {
@@ -77,8 +77,8 @@ function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Goo
   window.jorevaOpenProfile = open;
 
   const ask = el("div", "pf-ask");
-  const txt = el("span", null, "Tell Joreva what you are looking for, and it marks the roles that fit you.");
-  const go = el("button", "btn", "Set up in 30 seconds"); go.type = "button"; go.addEventListener("click", open);
+  const txt = el("span", null, "Dis à Joreva ce que tu cherches, et il marque les offres qui te correspondent.");
+  const go = el("button", "btn", "Réglage en 30 secondes"); go.type = "button"; go.addEventListener("click", open);
   ask.append(txt, go);
   $("list").before(ask);
   function banner() { ask.hidden = !!jvProfile() || state.tab !== "new"; }

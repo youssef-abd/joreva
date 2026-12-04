@@ -6,12 +6,12 @@
   const KEY = "jd-onboarded";
 
   const STEPS = [
-    { sel: "#title", text: "Welcome to Joreva. Internships and junior software roles in France, gathered from LinkedIn, Indeed, company pages and more -- duplicates and expired listings removed." },
-    { sel: "#profilebtn", text: "Set what you're looking for here: kinds of role, your stack, internship or junior job." },
-    { sel: "#fit", text: "Once your profile is set, use Match to show only your fits, or sort Strong first." },
-    { sel: "#mapbtn", text: "See the roles plotted on a map of France, grouped by city." },
-    { sel: ".row:not(.done)", text: "Open a role, or mark it Applied or Skip right from the row." },
-    { sel: "#signin", text: "Sign in to keep your profile and your marks on every device." },
+    { sel: "#title", text: "Bienvenue sur Joreva. Des stages et alternances en informatique en France, rassemblés depuis LinkedIn, Indeed, les sites d'entreprises et d'autres sources -- doublons et annonces expirées retirés." },
+    { sel: "#profilebtn", text: "Indique ici ce que tu cherches : le type de poste, ta stack, stage ou alternance." },
+    { sel: "#fit", text: "Une fois ton profil réglé, utilise Correspondance pour ne voir que tes offres, ou trier les meilleures d'abord." },
+    { sel: "#mapbtn", text: "Vois les offres sur une carte de France, groupées par ville." },
+    { sel: ".row:not(.done)", text: "Ouvre une offre, ou marque-la Postulé ou Ignorer directement depuis la ligne." },
+    { sel: "#signin", text: "Connecte-toi pour garder ton profil et tes réponses sur tous tes appareils." },
   ];
 
   let i = 0, ro = null, signedIn = false;
@@ -44,14 +44,14 @@
     STEPS.forEach((_, k) => dots.append(el("span", "cm-dot" + (k === i ? " on" : ""))));
     tip.append(dots, el("p", null, STEPS[i].text));
     const foot = el("div", "foot");
-    const skip = el("button", "btn text", "Skip"); skip.type = "button"; skip.addEventListener("click", finish);
+    const skip = el("button", "btn text", "Passer"); skip.type = "button"; skip.addEventListener("click", finish);
     foot.append(skip);
     if (i === STEPS.length - 1) {
-      if (!signedIn) { const s = el("button", "btn", "Sign in"); s.type = "button"; s.addEventListener("click", () => { finish(); window.jorevaOpenSignIn && window.jorevaOpenSignIn(); }); foot.append(s); }
-      const done = el("button", "btn primary", "Done"); done.type = "button"; done.addEventListener("click", finish);
+      if (!signedIn) { const s = el("button", "btn", "Se connecter"); s.type = "button"; s.addEventListener("click", () => { finish(); window.jorevaOpenSignIn && window.jorevaOpenSignIn(); }); foot.append(s); }
+      const done = el("button", "btn primary", "Terminé"); done.type = "button"; done.addEventListener("click", finish);
       foot.append(done);
     } else {
-      const next = el("button", "btn primary", "Next"); next.type = "button"; next.addEventListener("click", () => { i++; draw(); place(); });
+      const next = el("button", "btn primary", "Suivant"); next.type = "button"; next.addEventListener("click", () => { i++; draw(); place(); });
       foot.append(next);
     }
     tip.append(foot);

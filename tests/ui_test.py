@@ -12,7 +12,7 @@ RUN = __import__("time").strftime("%H%M%S")  # fresh test accounts every run (th
 
 def dismiss_onboarding(pg):
     try:
-        pg.locator(".cm-block button:text('Skip')").click(timeout=2000)
+        pg.locator(".cm-block button:text('Passer')").click(timeout=2000)
     except Exception:
         pass
 
@@ -32,10 +32,10 @@ def session(b, sub):
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True) if __import__("os").environ.get("JOREVA_BROWSER") == "chromium" else p.chromium.launch(channel="chrome", headless=True)
     actx, a, aerr = session(b, "alice-ui")
-    checks.append(("A sees Account after signing in", "Account" in (a.locator("#signin").text_content() or "") and a.locator("#signin .sb-av").count() == 1))
+    checks.append(("A sees Account after signing in", "Compte" in (a.locator("#signin").text_content() or "") and a.locator("#signin .sb-av").count() == 1))
     first = a.locator(".row").first; rid = first.get_attribute("data-id")
-    first.hover(); first.locator("button:text('Applied')").click(); a.wait_for_timeout(1500)
-    checks.append(("the undo toast appears", "Applied" in (a.locator("#tmsg").text_content() or "")))
+    first.hover(); first.locator("button:text('Postulé')").click(); a.wait_for_timeout(1500)
+    checks.append(("the undo toast appears", "Candidature envoyée" in (a.locator("#tmsg").text_content() or "")))
     a.reload(); a.wait_for_selector(".row", timeout=60000); a.wait_for_timeout(1500)
     checks.append(("after a reload the role is still applied", a.locator(f'.row[data-id="{rid}"]').count() == 0 or int(a.locator('[data-tab="applied"] .n').text_content() or 0) >= 1))
     a2 = actx.browser.new_context(viewport={"width": 390, "height": 844})
@@ -45,9 +45,9 @@ with sync_playwright() as p:
     checks.append(("B sees nothing of A's", bp.locator('[data-tab="applied"] .n').text_content() == "0"))
     bp.locator("#signin").click(); bp.wait_for_timeout(300); bp.locator("#accdel summary").click(); bp.fill("#accconfirm", "DELETE")
     bp.locator("#accdelete").click(); bp.wait_for_timeout(1500)
-    checks.append(("B deletes the account from the Account dialog", bp.locator("#signin").text_content() == "Sign in" and "deleted" in (bp.locator("#tmsg").text_content() or "")))
+    checks.append(("B deletes the account from the Account dialog", bp.locator("#signin").text_content() == "Se connecter" and "supprim" in (bp.locator("#tmsg").text_content() or "")))
     a.locator("#signin").click(); a.wait_for_timeout(300); a.locator("#accout").click(); a.wait_for_timeout(1000)
-    checks.append(("sign out clears the marks on this browser", a.locator('[data-tab="applied"] .n').text_content() == "0" and a.locator("#signin").text_content() == "Sign in"))
+    checks.append(("sign out clears the marks on this browser", a.locator('[data-tab="applied"] .n').text_content() == "0" and a.locator("#signin").text_content() == "Se connecter"))
     c3 = b.new_context(viewport={"width": 1280, "height": 900}); pp = c3.new_page(); perr = []; pp.on("pageerror", lambda x: perr.append(str(x)))
     pp.goto(BASE + "/"); pp.wait_for_selector(".row", timeout=60000); dismiss_onboarding(pp); pp.wait_for_timeout(800)
     checks.append(("no match labels and a setup prompt before a profile", pp.locator(".row .fit").count() == 0 and pp.locator(".pf-ask").is_visible()))
@@ -73,16 +73,16 @@ with sync_playwright() as p:
     tp.wait_for_timeout(600); tp.reload(); tp.wait_for_selector(".row", timeout=60000); tp.wait_for_timeout(800)
     checks.append(("the tour starts on the first button", tp.locator(".cm-tip").count() == 1))
     first_text = tp.locator(".cm-tip p").inner_text()
-    tp.locator(".cm-tip button:text('Next')").click(); tp.wait_for_timeout(150)
+    tp.locator(".cm-tip button:text('Suivant')").click(); tp.wait_for_timeout(150)
     checks.append(("Next moves to the next button", tp.locator(".cm-dot.on").count() == 1 and tp.locator(".cm-tip p").inner_text() != first_text))
     steps = 0
-    while tp.locator(".cm-tip button:text('Next')").count() and steps < 10:
-        tp.locator(".cm-tip button:text('Next')").click(); tp.wait_for_timeout(150); steps += 1
-    checks.append(("the tour ends on Sign in / Done", tp.locator(".cm-tip button:text('Done')").count() == 1))
+    while tp.locator(".cm-tip button:text('Suivant')").count() and steps < 10:
+        tp.locator(".cm-tip button:text('Suivant')").click(); tp.wait_for_timeout(150); steps += 1
+    checks.append(("the tour ends on Sign in / Done", tp.locator(".cm-tip button:text('Terminé')").count() == 1))
     pf = {"types": ["Backend"], "skills": ["Java"], "level": "intern"}
     tp.evaluate("(pf) => fetch('/api/marks', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({prefs: {...state.prefs, profile: pf, t: Date.now()}})})", pf)
     tp.wait_for_timeout(300)
-    tp.locator(".cm-tip button:text('Done')").click(); tp.wait_for_timeout(600)
+    tp.locator(".cm-tip button:text('Terminé')").click(); tp.wait_for_timeout(600)
     checks.append(("the tour is gone and the account was marked onboarded", tp.locator(".cm-block").count() == 0))
     tctx2 = b.new_context(viewport={"width": 1280, "height": 900}); tctx2.add_cookies(tctx.cookies())
     tp2 = tctx2.new_page(); terr2 = []; tp2.on("pageerror", lambda x: terr2.append(str(x)))
