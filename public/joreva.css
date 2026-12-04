@@ -44,3 +44,7 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 #whoami { display: none !important; }
 #signin { display: inline-flex; align-items: center; gap: 6px; }
 .sb-av { width: 18px; height: 18px; border-radius: 50%; background: var(--text); color: var(--ground); display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; flex: none; }
+
+/* Tagline: the header's .scope is hidden under 720px (app.css), so repeat it under the H1 there instead of losing it */
+.scope2 { display: none; margin: 2px 0 0; color: var(--muted); font-size: var(--fs-small); }
+@media (max-width: 720px) { .scope2 { display: block; } }

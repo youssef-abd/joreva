@@ -794,7 +794,7 @@ function buildPlaces() {
   const box = $("regions-list");
   box.textContent = "";
   const hid = new Set(state.prefs.hidden);
-  order.filter((k) => n[k] || hid.has(k) || base.includes(k)).forEach((k) => {
+  order.filter((k) => (n[k] || hid.has(k) || base.includes(k)) && k !== "Autre" && k !== "unknown").forEach((k) => {
     const lab = el("label"), cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = !hid.has(k);
@@ -811,7 +811,7 @@ function buildPlaces() {
   } else rs.removeAttribute("title");
   const sel = $("place");
   sel.length = 1;
-  order.filter((k) => n[k]).forEach((k) => {
+  order.filter((k) => n[k] && k !== "Autre" && k !== "unknown").forEach((k) => {
     const o = document.createElement("option");
     o.value = k;
     o.textContent = (names[k] || (k === "Autre" ? "Autres lieux" : k)) + " (" + n[k] + ")";
