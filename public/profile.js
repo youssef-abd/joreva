@@ -18,6 +18,7 @@ function jorevaScore(j) {  // 2 strong, 1 good, 0 none
   return kind || skill ? 1 : 0;
 }
 function jorevaFit(j) { const s = jorevaScore(j); return s === 2 ? "Strong" : s === 1 ? "Good" : ""; }
+function jorevaMine(t) { const p = jvProfile(); return !!(p && p.skills && p.skills.includes(t)); }  // which of a role's chips belong to THIS user's own stack, replacing the desk's hardcoded Java/Spring highlight
 function jorevaShow(j) {  // replaces the desk's Fort / Moyen filter
   const p = jvProfile(), level = (p && p.level) || "intern";
   if (level === "intern" && jvJunior(j)) return false;

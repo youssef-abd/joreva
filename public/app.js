@@ -297,7 +297,7 @@ function typeCol(j) {
   col.append(el("div", j.role_type ? "ttype" : "ttype none", j.role_type || (j.described ? "Type unknown" : "No posting text")));
   if (j.tech && j.tech.length) {
     const line = el("div", "tech");
-    j.tech.forEach((t) => line.append(el("span", "tk" + (t === "Java" || t === "Spring" ? " mine" : ""), t)));
+    j.tech.forEach((t) => line.append(el("span", "tk" + (typeof jorevaMine === "function" && jorevaMine(t) ? " mine" : ""), t)));
     col.append(line);
   }
   return col;
