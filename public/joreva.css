@@ -38,6 +38,7 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 .cm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--control); }
 .cm-dot.on { background: var(--text); }
 @media (max-width: 640px) { .cm-tip { width: calc(100vw - 32px); } }
+.row:not(.done):not(.pipe).cm-show .acts { opacity: 1; }  /* the tour points at this row's buttons (onboard.js) */
 @media (pointer: coarse) { .cm-tip .btn { min-height: 44px; padding-left: 14px; padding-right: 14px; } }  /* thumb-sized buttons on touch screens */
 @media (prefers-reduced-motion: reduce) { .cm-spot { transition: none; } }
 

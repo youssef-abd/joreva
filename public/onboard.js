@@ -22,6 +22,7 @@
   function place() {
     const step = STEPS[i], target = document.querySelector(step.sel);
     if (!target) { i++; return i < STEPS.length ? place() : finish(); }
+    showRow(target.closest(".row"));
     target.scrollIntoView({ block: "center", behavior: "auto" });
     requestAnimationFrame(() => {
       const r = target.getBoundingClientRect(), pad = 6;
@@ -37,6 +38,13 @@
       tip.style.left = left + "px";
       tip.style.setProperty("--arrow-x", r.left + r.width / 2 - left + "px");
     });
+  }
+
+  // On a computer a row's Open / Applied buttons only appear when the mouse points at the row (app.css): while a step
+  // points at one, show that row's buttons, else the step highlights an empty space.
+  function showRow(row) {
+    document.querySelectorAll(".row.cm-show").forEach((r) => { if (r !== row) r.classList.remove("cm-show"); });
+    if (row) row.classList.add("cm-show");
   }
 
   function draw() {
@@ -72,7 +80,7 @@
       state.prefs = p; store.set("jd-prefs", JSON.stringify(p));
       api("POST", { prefs: p }).catch(() => {});
     }
-    block.remove();
+    block.remove(); showRow(null);
     removeEventListener("resize", reflow); removeEventListener("scroll", reflow, true);
     if (ro) ro.disconnect();
   }
