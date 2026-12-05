@@ -6,7 +6,7 @@
   const KEY = "jd-onboarded";
 
   const STEPS = [
-    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou alternance." },
+    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou premier emploi." },
     { sel: "#fit", text: "Puis filtre sur tes offres, ou les meilleures d'abord." },
     { sel: ".row:not(.done) a.btn", text: "Ouvrir : tu vas sur l'annonce et tu postules." },
     { sel: ".row:not(.done) button.btn:not(.text)", text: "Une fois postulé, clique Postulé ici pour la cocher. Pareil pour les autres." },
