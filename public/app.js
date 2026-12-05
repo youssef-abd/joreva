@@ -685,7 +685,13 @@ function buildMap() {
   MAP.btns.in = mk("+", "Zoom in", () => mapZoom(1.6));
   MAP.btns.out = mk("−", "Zoom out", () => mapZoom(1 / 1.6));
   mk("⌂", "Show the whole map", () => mapGo({ x: 0, y: 0, w: m.w }));
-  stage.append(svg, ctl);
+  const close = el("button", "btn mapclose", "Fermer");
+  close.type = "button";
+  close.addEventListener("click", () => {
+    $("mapbox").dataset.open = "0";
+    renderMap();
+  });
+  stage.append(svg, ctl, close);
   MAP.svg = svg;
   MAP.layer = layer;
   MAP.panel = el("div", "mappanel");
@@ -704,6 +710,7 @@ function buildMap() {
 async function renderMap() {
   const box = $("mapbox"), on = box.dataset.open === "1" && state.tab !== "pipeline";
   box.hidden = !on;
+  document.body.classList.toggle("mapopen", on);
   $("mapbtn").setAttribute("aria-expanded", String(on));
   $("maplab").textContent = state.city && state.mapdata ? "Carte : " + ((state.mapdata.cities[state.city] || {}).name || "") : "Carte";
   if (!on) return;

@@ -406,6 +406,34 @@ body { background: radial-gradient(520px 520px at 8% -4%, var(--glow-a), transpa
   .filters { margin-top: 4px; }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
+
+body.mapopen { overflow: hidden; }
+.mapbox:not([hidden]) { position: fixed; inset: 0; z-index: 40; margin: 0; background: var(--ground); }
+.mapbox #map { height: 100%; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: radial-gradient(520px 520px at 70% 10%, var(--glow-a), transparent 70%), var(--ground); }
+.mapbox .mapwrap { display: block; position: relative; height: 100%; }
+.mapbox .mapstage { position: absolute; inset: 0 0 0 528px; border-radius: 0; background: transparent; align-items: center; }
+.mapbox .mapstage svg { width: min(100%, calc((100vh - 40px) * var(--ar))); background: transparent; }
+.mapbox .mappanel, .mapclose, .mapbox .mapctl { background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
+.mapbox .mappanel { position: absolute; left: 24px; top: 24px; bottom: 24px; width: 480px; max-height: none; border-radius: 28px; }
+.mapbox .phead { background: transparent; border-bottom: 1px solid var(--glass-edge); padding: 18px 20px 14px; }
+.mapbox .phead h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+.mapbox .crow { padding: 11px 20px; }
+.mapbox .mappanel .row { margin: 0 10px 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--solid); }
+.mapclose { position: absolute; top: 20px; right: 20px; z-index: 2; height: 40px; padding: 0 18px; border-radius: 20px; font-weight: 500; }
+.mapbox .mapctl { top: 72px; right: 20px; border-radius: 18px; }
+.mapbox .mapfoot { position: absolute; right: 20px; bottom: 16px; max-width: 420px; margin: 0; text-align: right; }
+@media (max-width: 720px) {
+  .mapbox .mapstage { inset: 0 0 46vh 0; }
+  .mapbox .mapstage svg { width: min(100%, calc((54vh - 20px) * var(--ar))); }
+  .mapbox .mappanel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 50vh; border-radius: 28px 28px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .mapbox .mappanel::before { content: ""; display: block; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--control); }
+  .mapclose { top: 12px; right: 12px; height: 44px; }
+  .mapbox .mapctl { top: 68px; right: 12px; }
+  .mapbox .mapfoot { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mapbox .mappanel, .mapclose, .mapbox .mapctl { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 @media (prefers-reduced-transparency: reduce) {
   .bar, .tabs, .filters, .toast, .regions-list { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
