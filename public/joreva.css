@@ -78,3 +78,24 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
   .filtbtn { display: inline-flex; align-items: center; }
   .filters:not(.open) > :not(#q):not(.filtbtn) { display: none; }
 }
+
+/* Region picker map (2026-12-05): bubbles and chips select together, then one button confirms */
+.arrive-map { display: block; width: 100%; height: auto; max-height: 420px; }
+.arrive-map .land-o { fill: var(--raised); }
+.arrive-map .land, .arrive-map .land-ch, .arrive-map .land-lu { fill: var(--surface); stroke: var(--control); stroke-width: 1.5; }
+.abub { cursor: pointer; }
+.abub circle { fill: rgba(29, 95, 191, .88); stroke: rgba(29, 95, 191, .2); stroke-width: 10; transition: fill .15s; }
+.abub:hover circle { fill: #174f9f; }
+.abub text { fill: #fff; font-size: 24px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.abub.on circle { fill: var(--primary); stroke: rgba(127, 127, 127, .25); }
+.abub.on text { fill: var(--primary-ink); }
+.arrive-chips .chip.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.arrive-chips .chip.on .n { color: inherit; opacity: .7; }
+.arrive-go { min-height: 48px; border: 0; border-radius: 24px; background: var(--primary); color: var(--primary-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.arrive-go:disabled { background: var(--raised); color: var(--muted); cursor: default; }
+.arrive-go:not(:disabled):active { transform: scale(.98); }
+.abub.on:hover circle { fill: var(--primary); }
+@media (max-width: 720px) {
+  .abub text { font-size: 30px; }
+  .arrive-go { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 8px 24px rgba(10, 20, 40, .25); }
+}

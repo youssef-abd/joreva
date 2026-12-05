@@ -44,12 +44,53 @@
     if (state.token) api("POST", { prefs: state.prefs }).catch(() => {});
   }
 
-  function choose(k) {  // k = null: everywhere
-    const all = Object.keys(counts());
-    track(k ? "a_pick" : "a_all");
+  function choose(keys) {  // keys = null or empty: everywhere
+    const all = Object.keys(counts()), some = keys && keys.size;
+    track(some ? "a_pick" : "a_all");
     panel.remove(); document.body.classList.remove("arriving");
-    savePrefs(k ? [...new Set([...(state.prefs.hidden || []), ...all])].filter((x) => x !== k) : []);
+    savePrefs(some ? [...new Set([...(state.prefs.hidden || []), ...all])].filter((x) => !keys.has(x)) : []);
     scrollTo(0, 0); done();
+  }
+
+  // Map of the region picker (2026-12-05): one bubble per region, at the average place of its roles; bubbles and chips select together.
+  const picked = new Set();
+  let mapData = null;
+  const loadMap = fetch("map.json").then((r) => (r.ok ? r.json() : null)).then((m) => { mapData = m; }).catch(() => {});
+  function spots(n) {
+    const sum = {};
+    openJobs().forEach((j) => {
+      const k = j.place, c = mapData.cities[cityKey(j.location)];
+      if (!c || !n[k]) return;
+      const s = sum[k] || (sum[k] = { x: 0, y: 0, c: 0 }); s.x += c.x; s.y += c.y; s.c++;
+    });
+    const list = Object.keys(sum).map((k) => ({ k, n: n[k], x: sum[k].x / sum[k].c, y: sum[k].y / sum[k].c, r: Math.max(24, Math.sqrt(n[k]) * 4.6) }));
+    for (let it = 0; it < 60; it++) for (const a of list) for (const b of list) {  // push overlapping bubbles apart
+      if (a === b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, need = a.r + b.r + 6;
+      if (d < need) { const m = (need - d) / 2 / d; a.x -= dx * m; a.y -= dy * m; b.x += dx * m; b.y += dy * m; }
+    }
+    return list;
+  }
+  function drawMap(n, box) {
+    if (!mapData) return;
+    const svg = svgEl("svg", { viewBox: "0 0 " + mapData.w + " " + mapData.h, class: "arrive-map", "aria-hidden": "true" });
+    [["o", "land-o"], ["fr", "land"], ["ch", "land-ch"], ["lu", "land-lu"]].forEach(([k, cls]) => svg.append(svgEl("path", { d: mapData.paths[k], class: cls })));
+    spots(n).forEach((s) => {
+      const g = svgEl("g", { class: "abub" + (picked.has(s.k) ? " on" : ""), "data-k": s.k });
+      const t = svgEl("text", { x: s.x, y: s.y }); t.textContent = s.n;
+      g.append(svgEl("circle", { cx: s.x, cy: s.y, r: s.r }), t);
+      g.addEventListener("click", () => toggle(s.k));
+      svg.append(g);
+    });
+    box.append(svg);
+  }
+  function toggle(k) { picked.has(k) ? picked.delete(k) : picked.add(k); refresh(); }
+  function refresh() {
+    const n = counts(), sel = [...picked].reduce((s, x) => s + (n[x] || 0), 0);
+    panel.querySelectorAll("[data-k]").forEach((e) => { const on = picked.has(e.dataset.k); e.classList.toggle("on", on); if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", String(on)); });
+    const go = panel.querySelector(".arrive-go");
+    go.textContent = picked.size ? "Voir les " + sel + " stages" : "Touche une ou plusieurs régions";
+    go.disabled = !picked.size;
   }
 
   const panel = el("section", "arrive");
@@ -67,20 +108,29 @@
     head.append(proof);
     const pick = el("div", "arrive-pick");
     pick.append(el("h2", null, "Où cherches-tu ?"));
+    drawMap(n, pick);
     const chips = el("div", "arrive-chips");
     Object.keys(n).sort((a, b) => n[b] - n[a]).forEach((k) => {
-      const b = el("button", "chip"); b.type = "button";
+      const b = el("button", "chip"); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", "false");
       b.append(el("span", null, nameOf(k)), el("span", "n num", String(n[k])));
-      b.addEventListener("click", () => choose(k));
+      b.addEventListener("click", () => toggle(k));
       chips.append(b);
     });
+    const go = el("button", "arrive-go"); go.type = "button";
+    go.addEventListener("click", () => choose(picked));
     const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
-    pick.append(chips, all);
+    pick.append(chips, go, all);
+    picked.forEach((k) => { if (!n[k]) picked.delete(k); });
     panel.append(head, pick);
+    refresh();
   }
 
-  function arrive() {
+  async function arrive() {
+    await loadMap;
+    const hid = new Set(state.prefs.hidden || []);  // "Changer": start from the regions already chosen
+    picked.clear();
+    if (hid.size) Object.keys(counts()).filter((k) => !hid.has(k)).forEach((k) => picked.add(k));
     draw();
     document.querySelector(".title-row").before(panel);
     document.body.classList.add("arriving");
