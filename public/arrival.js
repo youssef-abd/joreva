@@ -9,6 +9,26 @@
   let done;
   window.jorevaArrival = new Promise((r) => (done = r));
 
+  // Anonymous counts (/api/ev): each name at most once a day per browser, nothing that identifies the visitor is sent.
+  const today = new Date().toISOString().slice(0, 10);
+  function track(name) {
+    let e; try { e = JSON.parse(store.get("jd-ev") || "null"); } catch (x) { e = null; }
+    if (!e || e.day !== today) e = { day: today, sent: [] };
+    if (e.sent.includes(name)) return;
+    e.sent.push(name); store.set("jd-ev", JSON.stringify(e));
+    try { navigator.sendBeacon("/api/ev", JSON.stringify({ name })); } catch (x) { /* counting is best effort */ }
+  }
+  const first = store.get("jd-first") || today;
+  store.set("jd-first", first);
+  track("a_visit");
+  if (first < today) track("a_return");
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest(".row .btn");
+    if (!b) return;
+    if (b.tagName === "A") track("a_open");
+    else if (b.textContent.trim() === "Postulé") track("a_applied");
+  }, true);
+
   const openJobs = () => state.jobs.filter((j) => !j.closed && !isCopy(j) && !(window.DeskDup && DeskDup.flagged(j)));
   function counts() {
     const n = {};
@@ -20,27 +40,29 @@
     state.prefs = { ...state.prefs, hidden, arrived: true, t: Date.now() };
     store.set("jd-prefs", JSON.stringify(state.prefs));
     store.set(KEY, "1");
-    buildPlaces(); render(); scope();
+    buildPlaces(); render();
     if (state.token) api("POST", { prefs: state.prefs }).catch(() => {});
   }
 
   function choose(k) {  // k = null: everywhere
     const all = Object.keys(counts());
-    savePrefs(k ? [...new Set([...(state.prefs.hidden || []), ...all])].filter((x) => x !== k) : []);
+    track(k ? "a_pick" : "a_all");
     panel.remove(); document.body.classList.remove("arriving");
+    savePrefs(k ? [...new Set([...(state.prefs.hidden || []), ...all])].filter((x) => x !== k) : []);
     scrollTo(0, 0); done();
   }
 
   const panel = el("section", "arrive");
   function draw() {
     const n = counts(), total = openJobs().length;
+    const removed = state.jobs.filter((j) => !j.closed && (isCopy(j) || (window.DeskDup && DeskDup.flagged(j)))).length;
     const portals = new Set(state.jobs.map((j) => j.portal).filter(Boolean)).size;
     panel.textContent = "";
     const head = el("div", "arrive-head");
     head.append(el("h1", null, "Tous les stages en informatique, au même endroit."),
       el("p", "arrive-sub", "Pas besoin de fouiller 10 sites : Joreva les lit pour toi chaque jour et enlève ce qui fait perdre du temps."));
     const proof = el("ul", "arrive-proof");
-    [[total, "stages ouverts en ce moment"], [portals + 91, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et 91 pages carrière d'entreprises"], [0, "doublon, annonce repostée ou à 100+ candidats"]]
+    [[total, "stages ouverts en ce moment"], [portals + 91, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et 91 pages carrière d'entreprises"], [removed, "doublons et annonces repostées retirés automatiquement"]]
       .forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
     head.append(proof);
     const pick = el("div", "arrive-pick");
@@ -62,6 +84,7 @@
     draw();
     document.querySelector(".title-row").before(panel);
     document.body.classList.add("arriving");
+    track("a_arrive");
   }
 
   // Scope line under the title once a region is picked: "116 stages · Auvergne-Rhône-Alpes · Changer".
@@ -85,6 +108,9 @@
     b.addEventListener("click", () => { const o = f.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); });
     f.append(b);
   }
+
+  const baseBuild = buildPlaces;
+  buildPlaces = function () { baseBuild(); if (!document.body.classList.contains("arriving")) scope(); };
 
   (async () => {
     foldFilters();

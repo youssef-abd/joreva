@@ -41,6 +41,8 @@ export async function onRequestGet({ request, env }) {
     marks_skipped: (await one("SELECT COUNT(*) AS n FROM marks WHERE s = 'skipped'")).n || 0,
     users_with_marks: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM marks")).n || 0,
     days,
+    anon_7: await all("SELECT name, COUNT(*) AS n FROM events WHERE user_id IS NULL AND substr(name, 1, 2) = 'a_' AND day >= ? GROUP BY name", since7),
+    anon_days: await all("SELECT day, name, COUNT(*) AS n FROM events WHERE user_id IS NULL AND substr(name, 1, 2) = 'a_' AND day >= ? GROUP BY day, name", since30),
     feed: null,
     errors_7: (await one("SELECT COUNT(*) AS n FROM errors WHERE day >= ?", since7)).n || 0,
     errors_recent: await all("SELECT source, path, message, created_at FROM errors ORDER BY created_at DESC LIMIT 10"),
