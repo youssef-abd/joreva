@@ -29,7 +29,7 @@
     else if (b.textContent.trim() === "Postulé") track("a_applied");
   }, true);
 
-  const openJobs = () => state.jobs.filter((j) => !j.closed && !isCopy(j) && !(window.DeskDup && DeskDup.flagged(j)));
+  const openJobs = () => state.jobs.filter((j) => !j.closed && !isCopy(j) && (typeof jorevaShow !== "function" || jorevaShow(j)) && !(window.DeskDup && DeskDup.flagged(j)));
   function counts() {
     const n = {};
     openJobs().forEach((j) => { const k = j.place || "unknown"; if (k !== "unknown" && k !== "Autre") n[k] = (n[k] || 0) + 1; });
