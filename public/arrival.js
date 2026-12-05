@@ -4,6 +4,9 @@
 // On a phone the filters fold behind one "Filtres" button. onboard.js waits on window.jorevaArrival before its tour.
 (() => {
   const KEY = "jd-arrived";
+  // index.html hides the page on a first visit before it paints (class arrive-wait); show it once the welcome screen is up or not needed. 8 s safety net.
+  const reveal = () => document.documentElement.classList.remove("arrive-wait");
+  setTimeout(reveal, 8000);
   const NAMES = { "Ile-de-France": "Île-de-France", "Lyon et Rhone-Alpes": "Auvergne-Rhône-Alpes", "Provence-Côte d'Azur": "Provence-Alpes-Côte d'Azur", "Bretagne hors Rennes": "Bretagne (hors Rennes)" };
   const nameOf = (k) => NAMES[k] || k;
   let done;
@@ -48,7 +51,7 @@
   function choose(keys) {  // keys = null or empty: everywhere
     const all = Object.keys(counts()), some = keys && keys.size;
     track(some ? "a_pick" : "a_all");
-    panel.remove(); document.body.classList.remove("arriving");
+    panel.remove(); document.body.classList.remove("arriving"); reveal();
     savePrefs(some ? [...new Set([...(state.prefs.hidden || []), ...all])].filter((x) => !keys.has(x)) : []);
     scrollTo(0, 0); done();
   }
@@ -118,12 +121,14 @@
     drawMap(n, stage);
     const card = el("div", "arrive-card");
     const top = el("div", "arrive-top");
-    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Où cherches-tu ton stage ?"), el("p", "arrive-sub", "Touche une ou plusieurs régions sur la carte."));
+    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Tous les stages en informatique, au même endroit."),
+      el("p", "arrive-sub", "Pas besoin de fouiller 10 sites : Joreva les lit pour toi chaque jour et enlève ce qui fait perdre du temps."));
     const sheet = el("div", "arrive-sheet");
-    const proof = el("p", "arrive-proof");
-    [[total, " stages ouverts · "], [portals + 91, " sources lues chaque jour · "], [removed, " doublons retirés automatiquement"]]
-      .forEach(([v, t]) => proof.append(el("b", "num", String(v)), document.createTextNode(t)));
-    const chips = el("div", "arrive-chips");
+    const proof = el("ul", "arrive-proof");
+    [[total, "stages ouverts en ce moment"], [portals + 91, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et 91 pages carrière"], [removed, "doublons et reposts retirés automatiquement"]]
+      .forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
+    const ask = el("div", "arrive-ask");
+    ask.append(el("h2", null, "Où cherches-tu ?"), el("span", null, "Touche une ou plusieurs régions sur la carte."));    const chips = el("div", "arrive-chips");
     const keys = Object.keys(n).sort((a, b) => n[b] - n[a]);
     keys.forEach((k, i) => {
       const b = el("button", "chip" + (i >= 8 ? " more" : "")); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", "false");
@@ -139,7 +144,8 @@
     go.addEventListener("click", () => choose(picked));
     const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
-    sheet.append(proof, chips, more, go, all);
+    top.append(proof);
+    sheet.append(ask, chips, more, go, all);
     card.append(top, sheet);
     picked.forEach((k) => { if (!n[k]) picked.delete(k); });
     panel.append(stage, card);
@@ -152,7 +158,7 @@
     picked.clear();
     if (hid.size) Object.keys(counts()).filter((k) => !hid.has(k)).forEach((k) => picked.add(k));
     draw();
-    document.querySelector(".title-row").before(panel);
+    document.body.append(panel);
     document.body.classList.add("arriving");
     track("a_arrive");
   }
@@ -185,10 +191,10 @@
   (async () => {
     foldFilters();
     for (let k = 0; k < 200 && !(state.jobs && state.jobs.length); k++) await new Promise((r) => setTimeout(r, 100));
-    if (!state.jobs || !state.jobs.length) return done();
+    if (!state.jobs || !state.jobs.length) { reveal(); return done(); }
     await new Promise((r) => setTimeout(r, 300));  // let load() sync prefs from the account first
     const p = state.prefs || {};
-    if (store.get(KEY) || p.arrived || (p.hidden && p.hidden.length)) { store.set(KEY, "1"); scope(); return done(); }
+    if (store.get(KEY) || p.arrived || (p.hidden && p.hidden.length)) { store.set(KEY, "1"); scope(); reveal(); return done(); }
     arrive();
   })();
 })();

@@ -54,6 +54,7 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 
 /* First-visit screen (arrival.js), mockup layout 2026-12-06: the map fills the screen; glass card left (desktop) or sheet at the bottom (phone) */
 body.arriving { overflow: hidden; }
+.arrive-wait body > *:not(.arrive) { visibility: hidden; }  /* first visit: nothing of the list shows before the welcome screen (index.html sets the class) */
 .arrive { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: var(--ground); }
 .arrive-glow { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
 .arrive-glow.a { width: 460px; height: 460px; left: -160px; top: -180px; background: var(--hue); opacity: .14; }
@@ -62,10 +63,14 @@ body.arriving { overflow: hidden; }
 .arrive-card { position: absolute; left: 24px; top: 24px; bottom: 24px; width: 352px; box-sizing: border-box; padding: 22px 20px; border-radius: 30px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
   background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
 .arrive-brand { font-weight: 600; font-size: 17px; margin-bottom: 14px; }
-.arrive h1 { margin: 0; font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; }
+.arrive h1 { margin: 0; font-size: 26px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; }
+.arrive-ask h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+.arrive-ask span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .arrive-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .arrive-sheet { display: flex; flex-direction: column; gap: 12px; flex: 1; }
-.arrive-proof { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.arrive-proof { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.arrive-proof li { display: flex; gap: 8px; }
+.arrive-proof b { min-width: 30px; }
 .arrive-proof b { color: var(--text); }
 .arrive-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .arrive-chips .chip { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 13px; background: var(--soft); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -96,13 +101,16 @@ body.arriving { overflow: hidden; }
 .abub.on text:not(.nm) { fill: var(--primary-ink); }
 
 @media (max-width: 720px) {
+  .arrive { display: flex; flex-direction: column; }
   .arrive-card { display: contents; }
-  .arrive-top { position: absolute; left: 18px; right: 18px; top: 16px; }
-  .arrive-brand { display: flex; align-items: center; height: 46px; padding: 0 18px; margin-bottom: 18px; border-radius: 23px;
+  .arrive-top { order: 1; position: relative; padding: 14px 18px 0; }
+  .arrive-brand { display: flex; align-items: center; height: 46px; padding: 0 18px; margin-bottom: 14px; border-radius: 23px;
     background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
-  .arrive h1 { font-size: 24px; }
-  .arrive-stage { left: 0; right: 0; top: 150px; bottom: 210px; padding: 0 6px; }
-  .arrive-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 60vh; overflow-y: auto; box-sizing: border-box; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; gap: 10px;
+  .arrive h1 { font-size: 22px; }
+  .arrive-sub { font-size: 13px; margin-top: 4px; }
+  .arrive-proof { margin-top: 8px; gap: 2px; font-size: 12px; }
+  .arrive-stage { order: 2; position: relative; inset: auto; flex: 1; min-height: 0; padding: 4px 6px; }
+  .arrive-sheet { order: 3; position: relative; flex: none; max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; gap: 10px;
     background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), 0 -10px 40px rgba(10, 20, 40, .14); }
   .arrive-sheet::before { content: ""; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--control); }
   .arrive-chips:not(.all) .chip:not(.on) { display: none; }
