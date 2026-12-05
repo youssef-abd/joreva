@@ -23,6 +23,7 @@
   track("a_visit");
   if (first < today) track("a_return");
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest && ev.target.closest("#mapbtn")) track("a_map");  // the full-screen map (D) opened: is the map used after the first screen?
     const b = ev.target.closest && ev.target.closest(".row .btn");
     if (!b) return;
     if (b.tagName === "A") track("a_open");

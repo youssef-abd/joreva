@@ -2,7 +2,7 @@
 // only the event name and the day. Each browser sends each name at most once a day, so a day's count ~ distinct browsers.
 import { json, sameOrigin, allow, ipOf, tooMany } from "../../lib/session.js";
 
-const NAMES = new Set(["a_visit", "a_return", "a_arrive", "a_pick", "a_all", "a_open", "a_applied"]);
+const NAMES = new Set(["a_visit", "a_return", "a_arrive", "a_pick", "a_all", "a_open", "a_applied", "a_map"]);
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);

@@ -45,7 +45,7 @@ details { margin-top: 18px; } table { border-collapse: collapse; font-variant-nu
   <div id="out" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="charts"><div class="chart"><h2>People active per day</h2><div id="c-active"></div></div><div class="chart"><h2>Sign-ups per day</h2><div id="c-signups"></div></div></div>
-    <h2>Visitors without an account, last 7 days</h2><p class="muted">One count per browser per day: visits, came back on a later day, saw the region question, picked a region, picked all of France, opened an offer, clicked Postulé.</p><table id="anon"></table>
+    <h2>Visitors without an account, last 7 days</h2><p class="muted">One count per browser per day: visits, came back on a later day, saw the region question, picked a region, picked all of France, opened an offer, clicked Postulé, opened the map.</p><table id="anon"></table>
     <details><summary>Visitors per day, last 30 days</summary><table id="anond"></table></details>
     <details><summary>Table: the last 30 days</summary><table id="tbl"></table></details>
     <details id="errbox"><summary>Latest errors</summary><table id="errs"></table></details>
@@ -110,7 +110,7 @@ async function load() {
   (d.errors_recent || []).forEach((x) => { const tr = el("tr"); tr.append(el("td", null, new Date(x.created_at).toISOString().replace("T", " ").slice(0, 16)), el("td", null, x.source + " " + x.path), el("td", null, x.message.split("\n")[0].slice(0, 160))); et.append(tr); });
   if (d.errors_7) $("errbox").open = true;
   d.days.slice().reverse().forEach((x) => { const tr = el("tr"); tr.append(el("td", null, x.day), el("td", null, String(x.active)), el("td", null, String(x.signups))); tb.append(tr); });
-  const AN = ["a_visit", "a_return", "a_arrive", "a_pick", "a_all", "a_open", "a_applied"], AL = ["Visits", "Came back", "Saw regions", "Picked region", "Picked all", "Opened offer", "Postulé"];
+  const AN = ["a_visit", "a_return", "a_arrive", "a_pick", "a_all", "a_open", "a_applied", "a_map"], AL = ["Visits", "Came back", "Saw regions", "Picked region", "Picked all", "Opened offer", "Postulé", "Opened map"];
   const a7 = Object.fromEntries((d.anon_7 || []).map((x) => [x.name, x.n]));
   $("anon").append(Object.assign(el("tr"), { innerHTML: AL.map((x) => "<th>" + x + "</th>").join("") }));
   const ar = el("tr"); AN.forEach((k) => ar.append(el("td", null, String(a7[k] || 0)))); $("anon").append(ar);
