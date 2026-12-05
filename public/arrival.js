@@ -145,7 +145,9 @@
     const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
     top.append(proof);
-    sheet.append(ask, chips, more, go, all);
+    const swipe = el("p", "arrive-swipe", "Ou glisse pour voir toutes les régions →");  // phone only: the chips are one sideways row there
+    chips.addEventListener("scroll", () => swipe.classList.add("seen"), { once: true, passive: true });
+    sheet.append(ask, swipe, chips, more, go, all);
     card.append(top, sheet);
     picked.forEach((k) => { if (!n[k]) picked.delete(k); });
     panel.append(stage, card);

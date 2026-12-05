@@ -80,6 +80,7 @@ body.arriving { overflow: hidden; }
 .arrive-chips:not(.all) .chip.more:not(.on) { display: none; }
 .arrive-chips .chip.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 .arrive-chips .chip.on .n { color: inherit; opacity: .7; }
+.arrive-swipe { display: none; }
 .arrive-more { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .arrive-go { margin-top: auto; min-height: 48px; border: 0; border-radius: 24px; background: var(--primary); color: var(--primary-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .arrive-go:disabled { background: var(--raised); color: var(--muted); cursor: default; }
@@ -113,7 +114,14 @@ body.arriving { overflow: hidden; }
   .arrive-sheet { order: 3; position: relative; flex: none; max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; gap: 10px;
     background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), 0 -10px 40px rgba(10, 20, 40, .14); }
   .arrive-sheet::before { content: ""; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--control); }
-  .arrive-chips:not(.all) .chip:not(.on) { display: none; }
+  /* phone: every region in one sideways row, faded at the right edge, with a hint until the row is scrolled */
+  .arrive-more { display: none; }
+  .arrive-swipe { display: block; margin: 0; font-size: 12px; font-weight: 600; color: var(--hue); transition: opacity .3s; }
+  .arrive-swipe.seen { opacity: 0; }
+  .arrive-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px; scroll-snap-type: x proximity; scroll-padding-left: 18px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .arrive-chips::-webkit-scrollbar { display: none; }
+  .arrive-chips .chip, .arrive-chips:not(.all) .chip.more:not(.on) { display: flex; flex: none; scroll-snap-align: start; }
   .arrive-chips .chip, .arrive-all, .arrive-more { min-height: 40px; }
   .abub text { font-size: 32px; }
   .abub text.nm { font-size: 26px; }
