@@ -6,6 +6,7 @@
   const KEY = "jd-onboarded";
 
   const STEPS = [
+    { sel: null, text: "Joreva rassemble les stages de LinkedIn, Indeed, Welcome to the Jungle, HelloWork et de 91 pages carrière d'entreprises. Plus besoin de faire le tour de chaque site : tout est ici, sans doublons." },  // his wording request 2026-12-05
     { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou premier emploi." },
     { sel: "#fit", text: "Puis filtre sur tes offres, ou les meilleures d'abord." },
     { sel: ".row:not(.done) a.btn", text: "Ouvrir : tu vas sur l'annonce et tu postules." },
@@ -20,7 +21,16 @@
   block.append(spot, tip);
 
   function place() {
-    const step = STEPS[i], target = document.querySelector(step.sel);
+    const step = STEPS[i];
+    if (!step.sel) {  // a step about Joreva itself: centred, no highlight
+      showRow(null); tip.classList.add("center"); tip.classList.remove("below");
+      spot.style.cssText = `top:${innerHeight / 2}px;left:${innerWidth / 2}px;width:0;height:0`;
+      tip.style.bottom = ""; tip.style.left = Math.max(12, (innerWidth - tip.offsetWidth) / 2) + "px";
+      tip.style.top = Math.max(12, (innerHeight - tip.offsetHeight) / 2) + "px";
+      return;
+    }
+    tip.classList.remove("center");
+    const target = document.querySelector(step.sel);
     if (!target) { i++; return i < STEPS.length ? place() : finish(); }
     showRow(target.closest(".row"));
     target.scrollIntoView({ block: "center", behavior: "auto" });

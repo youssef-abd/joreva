@@ -34,6 +34,7 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 .cm-tip::before { content: ""; position: absolute; left: var(--arrow-x, 20px); width: 10px; height: 10px; background: var(--surface); border: 1px solid var(--border); transform: translateX(-50%) rotate(45deg); }
 .cm-tip:not(.below)::before { bottom: -6px; border-top: 0; border-left: 0; }
 .cm-tip.below::before { top: -6px; border-bottom: 0; border-right: 0; }
+.cm-tip.center::before { display: none; }  /* the first step points at nothing */
 .cm-dots { display: flex; gap: 6px; margin-bottom: 10px; }
 .cm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--control); }
 .cm-dot.on { background: var(--text); }
