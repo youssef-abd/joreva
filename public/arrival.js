@@ -63,7 +63,7 @@
       if (!c || !n[k]) return;
       const s = sum[k] || (sum[k] = { x: 0, y: 0, c: 0 }); s.x += c.x; s.y += c.y; s.c++;
     });
-    const list = Object.keys(sum).map((k) => ({ k, n: n[k], x: sum[k].x / sum[k].c, y: sum[k].y / sum[k].c, r: Math.max(24, Math.sqrt(n[k]) * 4.6) }));
+    const list = Object.keys(sum).filter((k) => n[k] >= 3).map((k) => ({ k, n: n[k], x: sum[k].x / sum[k].c, y: sum[k].y / sum[k].c, r: Math.max(26, Math.sqrt(n[k]) * 5.6) }));  // regions under 3 roles: chips only
     for (let it = 0; it < 60; it++) for (const a of list) for (const b of list) {  // push overlapping bubbles apart
       if (a === b) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, need = a.r + b.r + 6;
@@ -73,12 +73,20 @@
   }
   function drawMap(n, box) {
     if (!mapData) return;
-    const svg = svgEl("svg", { viewBox: "0 0 " + mapData.w + " " + mapData.h, class: "arrive-map", "aria-hidden": "true" });
+    const svg = svgEl("svg", { viewBox: "0 0 " + mapData.w + " " + mapData.h, class: "arrive-map", "aria-hidden": "true", preserveAspectRatio: "xMidYMid meet" });
     [["o", "land-o"], ["fr", "land"], ["ch", "land-ch"], ["lu", "land-lu"]].forEach(([k, cls]) => svg.append(svgEl("path", { d: mapData.paths[k], class: cls })));
-    spots(n).forEach((s) => {
+    const list = spots(n), boxes = [];  // a name goes below its bubble, else above, else it is left out (the chips still name every region)
+    const onCircle = (b, c) => Math.hypot(Math.max(b.x1, Math.min(c.x, b.x2)) - c.x, Math.max(b.y1, Math.min(c.y, b.y2)) - c.y) < c.r + 4;  // nearest point of the box is inside the bubble
+    const hits = (b) => boxes.some((o) => b.x1 < o.x2 && b.x2 > o.x1 && b.y1 < o.y2 && b.y2 > o.y1) || list.some((c) => onCircle(b, c));
+    [...list].sort((a, b) => b.n - a.n).forEach((s) => {
+      const w = shortName(s.k).length * 10.5, below = { x1: s.x - w / 2, x2: s.x + w / 2, y1: s.y + s.r + 4, y2: s.y + s.r + 28 }, above = { x1: below.x1, x2: below.x2, y1: s.y - s.r - 30, y2: s.y - s.r - 6 };
+      s.label = !hits(below) ? (boxes.push(below), s.y + s.r + 22) : !hits(above) ? (boxes.push(above), s.y - s.r - 12) : null;
+    });
+    list.forEach((s) => {
       const g = svgEl("g", { class: "abub" + (picked.has(s.k) ? " on" : ""), "data-k": s.k });
       const t = svgEl("text", { x: s.x, y: s.y }); t.textContent = s.n;
       g.append(svgEl("circle", { cx: s.x, cy: s.y, r: s.r }), t);
+      if (s.label !== null) { const nm = svgEl("text", { x: s.x, y: s.label, class: "nm big" }); nm.textContent = shortName(s.k); g.append(nm); }
       g.addEventListener("click", () => toggle(s.k));
       svg.append(g);
     });
@@ -93,36 +101,47 @@
     go.disabled = !picked.size;
   }
 
+  const SHORT = { "Provence-Alpes-Côte d'Azur": "PACA", "Auvergne-Rhône-Alpes": "Auvergne-Rhône-A.", "Bretagne (hors Rennes)": "Bretagne" };
+  const shortName = (k) => SHORT[nameOf(k)] || nameOf(k);
+
+  // Full-screen first screen, as in the mockup (2026-12-06): the map fills the page; a glass card on the left (desktop) or a sheet at the bottom (phone).
   const panel = el("section", "arrive");
+  panel.setAttribute("aria-label", "Choisis tes régions");
   function draw() {
     const n = counts(), total = openJobs().length;
     const removed = state.jobs.filter((j) => !j.closed && (isCopy(j) || (window.DeskDup && DeskDup.flagged(j)))).length;
     const portals = new Set(state.jobs.map((j) => j.portal).filter(Boolean)).size;
     panel.textContent = "";
-    const head = el("div", "arrive-head");
-    head.append(el("h1", null, "Tous les stages en informatique, au même endroit."),
-      el("p", "arrive-sub", "Pas besoin de fouiller 10 sites : Joreva les lit pour toi chaque jour et enlève ce qui fait perdre du temps."));
-    const proof = el("ul", "arrive-proof");
-    [[total, "stages ouverts en ce moment"], [portals + 91, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et 91 pages carrière d'entreprises"], [removed, "doublons et annonces repostées retirés automatiquement"]]
-      .forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
-    head.append(proof);
-    const pick = el("div", "arrive-pick");
-    pick.append(el("h2", null, "Où cherches-tu ?"));
-    drawMap(n, pick);
+    panel.append(el("div", "arrive-glow a"), el("div", "arrive-glow b"));
+    const stage = el("div", "arrive-stage");
+    drawMap(n, stage);
+    const card = el("div", "arrive-card");
+    const top = el("div", "arrive-top");
+    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Où cherches-tu ton stage ?"), el("p", "arrive-sub", "Touche une ou plusieurs régions sur la carte."));
+    const sheet = el("div", "arrive-sheet");
+    const proof = el("p", "arrive-proof");
+    [[total, " stages ouverts · "], [portals + 91, " sources lues chaque jour · "], [removed, " doublons retirés automatiquement"]]
+      .forEach(([v, t]) => proof.append(el("b", "num", String(v)), document.createTextNode(t)));
     const chips = el("div", "arrive-chips");
-    Object.keys(n).sort((a, b) => n[b] - n[a]).forEach((k) => {
-      const b = el("button", "chip"); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", "false");
+    const keys = Object.keys(n).sort((a, b) => n[b] - n[a]);
+    keys.forEach((k, i) => {
+      const b = el("button", "chip" + (i >= 8 ? " more" : "")); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", "false");
       b.append(el("span", null, nameOf(k)), el("span", "n num", String(n[k])));
       b.addEventListener("click", () => toggle(k));
       chips.append(b);
     });
+    const more = el("button", "arrive-more"); more.type = "button";
+    const setMore = () => { const open = chips.classList.contains("all"); more.textContent = open ? "Moins de régions" : "Toutes les régions (" + keys.length + ")"; more.setAttribute("aria-expanded", String(open)); };
+    more.addEventListener("click", () => { chips.classList.toggle("all"); setMore(); });
+    setMore();
     const go = el("button", "arrive-go"); go.type = "button";
     go.addEventListener("click", () => choose(picked));
     const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
-    pick.append(chips, go, all);
+    sheet.append(proof, chips, more, go, all);
+    card.append(top, sheet);
     picked.forEach((k) => { if (!n[k]) picked.delete(k); });
-    panel.append(head, pick);
+    panel.append(stage, card);
     refresh();
   }
 
