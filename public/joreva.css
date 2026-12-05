@@ -38,6 +38,7 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 .cm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--control); }
 .cm-dot.on { background: var(--text); }
 @media (max-width: 640px) { .cm-tip { width: calc(100vw - 32px); } }
+@media (pointer: coarse) { .cm-tip .btn { min-height: 44px; padding-left: 14px; padding-right: 14px; } }  /* thumb-sized buttons on touch screens */
 @media (prefers-reduced-motion: reduce) { .cm-spot { transition: none; } }
 
 /* Top bar (his request 2026-12-03: the duplicate name text was clutter) */

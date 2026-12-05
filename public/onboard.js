@@ -25,13 +25,15 @@
     target.scrollIntoView({ block: "center", behavior: "auto" });
     requestAnimationFrame(() => {
       const r = target.getBoundingClientRect(), pad = 6;
-      spot.style.cssText = `top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+      const top = Math.max(2, r.top - pad);  // a button at the very top of the screen: keep the highlight's edge visible
+      spot.style.cssText = `top:${top}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.bottom + pad - top}px`;
       const below = r.bottom + 140 < innerHeight;
       tip.classList.toggle("below", below);
       tip.style.top = below ? r.bottom + 14 + "px" : "";
       tip.style.bottom = below ? "" : innerHeight - r.top + 14 + "px";
-      let left = r.left + r.width / 2 - 140;
-      left = Math.max(12, Math.min(left, innerWidth - 292));
+      const w = tip.offsetWidth;  // the real width: 280px on a computer, the screen minus 32px on a phone (joreva.css)
+      let left = r.left + r.width / 2 - w / 2;
+      left = Math.max(12, Math.min(left, innerWidth - w - 12));
       tip.style.left = left + "px";
       tip.style.setProperty("--arrow-x", r.left + r.width / 2 - left + "px");
     });
