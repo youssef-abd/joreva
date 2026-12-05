@@ -42,8 +42,8 @@ export async function onRequest({ request, env }) {
     const pr = p.profile;  // phase 4: {types, skills, level}, optional
     if (pr !== undefined && pr !== null && !(typeof pr === "object" && shortList(pr.types, 20) && shortList(pr.skills, 50) && ["intern", "junior", "both"].includes(pr.level)))
       return json({ error: "bad profile" }, 400);
-    if (p.onboarded !== undefined && typeof p.onboarded !== "boolean") return json({ error: "bad prefs" }, 400);
-    const v = JSON.stringify({ hidden: p.hidden, seen: p.seen || [], t: p.t, ...(pr ? { profile: { types: pr.types, skills: pr.skills, level: pr.level } } : {}), ...(p.onboarded ? { onboarded: true } : {}) });
+    if ((p.onboarded !== undefined && typeof p.onboarded !== "boolean") || (p.arrived !== undefined && typeof p.arrived !== "boolean")) return json({ error: "bad prefs" }, 400);
+    const v = JSON.stringify({ hidden: p.hidden, seen: p.seen || [], t: p.t, ...(pr ? { profile: { types: pr.types, skills: pr.skills, level: pr.level } } : {}), ...(p.onboarded ? { onboarded: true } : {}), ...(p.arrived ? { arrived: true } : {}) });
     await env.DB.prepare("INSERT INTO prefs (user_id, json, t) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET json = excluded.json, t = excluded.t WHERE excluded.t >= prefs.t")
       .bind(uid, v, p.t).run();
     return json({ ok: true });

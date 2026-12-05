@@ -142,6 +142,34 @@ function showOpened() {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") showOpened();
 });
+function focusRole(id) {
+  const j = id && state.jobs.find((x) => x.id === id || (x.alias || []).includes(id));
+  if (!j) {
+    $("finding").textContent = "Role " + id + " is not on the desk any more (closed or older than 30 days).";
+    return;
+  }
+  state.tab = statusOf(j.id, j.alias);
+  state.q = "";
+  state.place = "all";
+  state.rtype = "";
+  state.city = "";
+  state.cityKeys = [];
+  state.fit = j.fit === "junior_fr" || j.fit === "alternance" ? j.fit : "all";
+  $("q").value = "";
+  $("place").value = "all";
+  $("rtype").value = "";
+  $("fit").value = state.fit;
+  if (j.first_seen) state.openDays.add(j.first_seen);
+  state.cur = j.id;
+  render();
+  const r = document.querySelector('.row[data-id="' + j.id + '"]');
+  if (!r) {
+    $("finding").textContent = "Role " + id + " is on the desk but hidden: " + (j.closed ? "it is closed." : new Set(state.prefs.hidden).has(j.place || "unknown") ? "its region is unticked in Regions." : "it is " + ([j.reposted && "reposted", (j.applicants || 0) >= 100 && "at 100+ applicants", j.old_post && "an old posting", j.embedded && "embedded / C++", j.off_profile && "off profile", j.german && "in German"].filter(Boolean).join(", ") || "a copy of a role you already answered") + " (hidden while unmarked).");
+    return;
+  }
+  r.scrollIntoView({ block: "center", behavior: "auto" });
+}
+const ROLE_LINK = new URLSearchParams(location.search).get("role") || "";
 function mark(id, s) {
   state.opened.delete(id);
   if (state.last === id) {
@@ -174,7 +202,7 @@ const cityKey = (loc) => String(loc || "").split(",")[0].normalize("NFD").replac
 function visible(ignoreCity) {
   const q = state.q.trim().toLowerCase();
   const hid = new Set(state.prefs.hidden);
-  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && jorevaShow(j) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype || (j.role_type || "").split(" / ").includes(state.rtype)) && (!q || (j.title + " " + j.company).toLowerCase().includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
+  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && jorevaShow(j) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype || (j.role_type || "").split(" / ").includes(state.rtype)) && (!q || (j.title + " " + j.company).toLowerCase().includes(q) || [j.id, ...j.alias || []].includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
 }
 const isRejected = (j) => [j.id, ...j.alias || []].some((k) => state.trackerRejected.has(k));
 function findCopies() {
@@ -321,12 +349,12 @@ function rowFor(j) {
   if (j.off_profile) t.append(el("span", "crowd-badge", "Hors profil"));
   if (j.apply === "easy") t.append(el("span", "easy-badge", "Candidature simplifiée"));
   if (j.salary) t.append(el("span", "sal-badge" + (j.salary === "Non rémunéré" ? " unpaid" : ""), j.salary));
-  const xb = INTERN_TITLE.test(j.title || "") || j.fit === "junior" || j.fit === "junior_fr" ? null : expBadge(j.exp);
+  const xb = INTERN_TITLE.test(j.title || "") || j.fit === "junior" || j.fit === "junior_fr" || j.fit === "alternance" ? null : expBadge(j.exp);
   if (xb) t.append(xb);
   t.append(document.createTextNode(j.title));
   const pl = j.posted ? postedLabel(j.posted, j.portal) : j.li_posted ? postedLabel(j.li_posted, j.portal).replace("publiée ", "publiée ~") : postedLabel("", j.portal);
   const meta = el("span", "m");
-  meta.append(document.createTextNode([j.company, j.location, pl, j.portal + (j.also && j.also.length ? " +" + j.also.join(" +") : ""), !done && j.start ? "starts " + j.start.replace(/^début /, "") : ""].filter(Boolean).join(" · ")));
+  meta.append(document.createTextNode([j.company, j.location, pl, j.portal + (j.also && j.also.length ? " +" + j.also.join(" +") : ""), !done && j.start ? "début " + j.start.replace(/^début /, "") : ""].filter(Boolean).join(" · ")));
   who.append(t, meta);
   const copy = !done && state.dup.get(j.id);
   if (copy) who.append(el("span", "m dupnote", "Déjà postulé ? " + [copy.company, copy.title, copy.city || "ville inconnue"].join(" · ")));
@@ -857,7 +885,7 @@ function applyTheme(mode) {
   const root = document.documentElement;
   if (mode === "dark" || mode === "light") root.dataset.theme = mode;
   else delete root.dataset.theme;
-  $("theme").textContent = "Theme: " + mode;
+  $("theme").textContent = "Thème : " + ({ auto: "auto", dark: "sombre", light: "clair" }[mode] || mode);
 }
 function setRegion(name, shown) {
   const h = new Set(state.prefs.hidden);
@@ -921,6 +949,7 @@ async function load() {
     initVisit();
     buildPlaces();
     render();
+    if (ROLE_LINK) focusRole(ROLE_LINK);
     pullAndPush();
   } catch (e) {
     const box = el("div", "card err");

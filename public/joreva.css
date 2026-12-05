@@ -51,3 +51,29 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 /* Tagline: the header's .scope is hidden under 720px (app.css), so repeat it under the H1 there instead of losing it */
 .scope2 { display: none; margin: 2px 0 0; color: var(--muted); font-size: var(--fs-small); }
 @media (max-width: 720px) { .scope2 { display: block; } }
+
+/* First-visit arrival (arrival.js, 2026-12-05) */
+.arrive { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; padding: 24px 0 32px; }
+.arrive h1 { margin: 0 0 12px; font-size: 38px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.arrive-sub { margin: 0 0 20px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.arrive-proof { margin: 0; padding: 14px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 20px; }
+.arrive-proof li { display: flex; gap: 10px; }
+.arrive-proof b { min-width: 34px; }
+.arrive-pick { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.arrive-pick h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.arrive-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.arrive-chips .chip { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; background: var(--surface); color: var(--text); border: 1px solid var(--control); border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+.arrive-chips .chip:hover { border-color: var(--text); }
+.arrive-chips .n { color: var(--muted); }
+.arrive-all, .linkbtn { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.arrive-scope { margin: 4px 0 0; color: var(--muted); }
+.filtbtn { display: none; }
+@media (max-width: 720px) {
+  .arrive { grid-template-columns: 1fr; gap: 22px; padding-top: 8px; }
+  .arrive h1 { font-size: 28px; }
+  .arrive-sub { font-size: 15px; }
+  .arrive-chips .chip, .arrive-all { min-height: 44px; }
+  body.arriving .tools, body.arriving #list, body.arriving .title-row, body.arriving #mapbox { display: none; }
+  .filtbtn { display: inline-flex; align-items: center; }
+  .filters:not(.open) > :not(#q):not(.filtbtn) { display: none; }
+}

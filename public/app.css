@@ -336,7 +336,7 @@ dialog.sched { width: min(520px, calc(100vw - 32px)); }
 }
 
 
-.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 0); background: var(--text); color: var(--ground); padding: 8px 8px 8px 16px; border-radius: var(--radius-card); display: flex; gap: 14px; align-items: center; font-size: var(--fs-body); z-index: 60; max-width: calc(100vw - 32px); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: transform 240ms cubic-bezier(.23, 1, .32, 1), opacity 240ms cubic-bezier(.23, 1, .32, 1); }
+.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 0); background: var(--surface); color: var(--text); border: 1px solid var(--control); padding: 8px 8px 8px 16px; border-radius: var(--radius-card); display: flex; gap: 14px; align-items: center; font-size: var(--fs-body); z-index: 60; max-width: calc(100vw - 32px); box-shadow: 0 8px 28px rgba(0, 0, 0, .28); transition: transform 240ms cubic-bezier(.23, 1, .32, 1), opacity 240ms cubic-bezier(.23, 1, .32, 1); }
 .toast[hidden] { display: none; } .toast.out { opacity: 0; transform: translate(-50%, 12px); } .toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast button { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 10px; min-height: 36px; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: var(--gap); align-items: start; }
