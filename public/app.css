@@ -407,6 +407,22 @@ body { background: radial-gradient(520px 520px at 8% -4%, var(--glow-a), transpa
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
 
+:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%235a5f66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23a3a8b0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23a3a8b0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } }
+.filters .field { border-color: var(--glass-edge); background-color: var(--soft); box-shadow: inset 0 1px 0 var(--glass-hi); padding: 0 14px; font-size: 13px; transition: border-color 120ms ease-out, background-color 120ms ease-out; }
+.filters select.field { -webkit-appearance: none; appearance: none; background-image: var(--chev); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; width: 124px; cursor: pointer; }  
+.filters select.field option { background: var(--surface); color: var(--text); }
+@media (hover: hover) { .filters .field:hover { border-color: var(--control); background-color: var(--surface); } }
+.filters .field:focus-visible { outline: 2px solid var(--hue); outline-offset: 1px; }
+.regions summary::after { border-color: var(--muted); }
+.regions[open] summary { background-color: var(--surface); border-color: var(--control); }
+.regions-list { background: var(--surface); margin-top: 8px; padding: 6px; border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
+.regions-list label { min-height: 38px; border-radius: 12px; }
+.regions-list input { accent-color: var(--primary); }
+@media (max-width: 720px) { .filters select.field { width: 100%; min-width: 0; font-size: 15px; } .filters .field { font-size: 15px; } }
+
+
 body.mapopen { overflow: hidden; }
 .mapbox:not([hidden]) { position: fixed; inset: 0; z-index: 40; margin: 0; background: var(--ground); }
 .mapbox #map { height: 100%; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: radial-gradient(520px 520px at 70% 10%, var(--glow-a), transparent 70%), var(--ground); }
@@ -415,7 +431,8 @@ body.mapopen { overflow: hidden; }
 .mapbox .mapstage svg { width: min(100%, calc((100vh - 40px) * var(--ar))); background: transparent; }
 .mapbox .mappanel, .mapclose, .mapbox .mapctl { background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
 .mapbox .mappanel { position: absolute; left: 24px; top: 24px; bottom: 24px; width: 480px; max-height: none; border-radius: 28px; }
-.mapbox .phead { background: transparent; border-bottom: 1px solid var(--glass-edge); padding: 18px 20px 14px; }
+.mapbox .phead { background: var(--surface); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-bottom: 1px solid var(--border); padding: 18px 20px 14px; }  
+.mapbox .pbody { padding-top: 8px; }
 .mapbox .phead h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
 .mapbox .crow { padding: 11px 20px; }
 .mapbox .mappanel .row { margin: 0 10px 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--solid); }
