@@ -1,3 +1,4 @@
+# The two sha256 values in script-src are the two inline <script> blocks in index.html (theme, welcome flag). If either text changes (port_joreva.py), recompute the hashes or the browser blocks it.
 /*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
@@ -6,7 +7,7 @@
   Strict-Transport-Security: max-age=31536000
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-xOTZDB4e+lU4EC2saKqDlr4Qff1zO/OFZ4B/ki/mdbw=' 'sha256-o9rMuJARAbpkuFKgznPgZO9APVCoXfKPHtKh8edQMjM=' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 /sw.js
   Cache-Control: no-cache
   Service-Worker-Allowed: /
