@@ -2,7 +2,7 @@
 // /api/status, so the page code is shared: GET -> {marks: {id: {s, t, company?, title?, loc?}}, prefs, user};
 // POST {id, s, t, company?, title?, loc?} (s = "new" removes the mark) or POST {prefs: {hidden, seen, t}}.
 // Every query is filtered by the session's user id: a user can only ever read or change their own rows.
-import { json, userId, sameOrigin, event, allow, tooMany } from "../../lib/session.js";
+import { json, userId, sameOrigin, event, allow, tooMany, readBody } from "../../lib/session.js";
 
 const STATES = new Set(["applied", "skipped", "new"]);
 const MAX_MARKS = 5000;
@@ -31,9 +31,10 @@ export async function onRequest({ request, env }) {
   }
   if (request.method !== "POST") return json({ error: "method" }, 405);
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
-  if (Number(request.headers.get("content-length") || 0) > 8192) return json({ error: "too large" }, 413);
+  const raw = await readBody(request, 8192);
+  if (raw === null) return json({ error: "too large" }, 413);
   let b;
-  try { b = await request.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+  try { b = JSON.parse(raw); } catch (e) { return json({ error: "bad json" }, 400); }
   if (!b || typeof b !== "object") return json({ error: "bad input" }, 400);
 
   if (b.prefs) {
