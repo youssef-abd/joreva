@@ -44,6 +44,7 @@ details { margin-top: 18px; } table { border-collapse: collapse; font-variant-nu
   <p id="msg" class="muted">Loading.</p>
   <div id="out" hidden>
     <div class="tiles" id="tiles"></div>
+    <h2>Who signed up</h2><p class="muted">Name and email come from the Google account, as the privacy page says. Newest first. Only you can see this.</p><table id="people" style="margin-bottom:24px"></table>
     <div class="charts"><div class="chart"><h2>People active per day</h2><div id="c-active"></div></div><div class="chart"><h2>Sign-ups per day</h2><div id="c-signups"></div></div></div>
     <h2>Visitors without an account, last 7 days</h2><p class="muted">One count per browser per day: visits, came back on a later day, saw the region question, picked a region, picked all of France, opened an offer, clicked Postulé, opened the map.</p><table id="anon"></table>
     <details><summary>Visitors per day, last 30 days</summary><table id="anond"></table></details>
@@ -105,6 +106,9 @@ async function load() {
   );
   bars($("c-active"), d.days, "active", "People active per day, last 30 days");
   bars($("c-signups"), d.days, "signups", "Sign-ups per day, last 30 days");
+  const pt = $("people"), utc = (ms) => (ms ? new Date(ms).toISOString().replace("T", " ").slice(0, 16) : "never");  // textContent only: names are user-controlled
+  pt.append(Object.assign(el("tr"), { innerHTML: "<th>Name</th><th>Email</th><th>Signed up (UTC)</th><th>Last seen (UTC)</th><th>Days active</th><th>Applied</th><th>Skipped</th>" }));
+  (d.people || []).forEach((p) => { const tr = el("tr"); tr.append(el("td", null, p.name || ""), el("td", null, p.email || ""), el("td", null, utc(p.created_at)), el("td", null, utc(p.last_seen)), el("td", null, String(p.days_active || 0)), el("td", null, String(p.applied || 0)), el("td", null, String(p.skipped || 0))); pt.append(tr); });
   const tb = $("tbl"); tb.append(Object.assign(el("tr"), { innerHTML: "<th>Day</th><th>Active</th><th>Sign-ups</th>" }));
   const et = $("errs"); et.append(Object.assign(el("tr"), { innerHTML: "<th>When (UTC)</th><th>Where</th><th>What</th>" }));
   (d.errors_recent || []).forEach((x) => { const tr = el("tr"); tr.append(el("td", null, new Date(x.created_at).toISOString().replace("T", " ").slice(0, 16)), el("td", null, x.source + " " + x.path), el("td", null, x.message.split("\n")[0].slice(0, 160))); et.append(tr); });

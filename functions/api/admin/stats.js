@@ -41,6 +41,13 @@ export async function onRequestGet({ request, env }) {
     marks_skipped: (await one("SELECT COUNT(*) AS n FROM marks WHERE s = 'skipped'")).n || 0,
     users_with_marks: (await one("SELECT COUNT(DISTINCT user_id) AS n FROM marks")).n || 0,
     days,
+    people: await all(  // who signed up (owner only, same 403 as everything here): newest first
+      "SELECT u.name, u.email, u.created_at, " +
+      "(SELECT MAX(e.created_at) FROM events e WHERE e.user_id = u.id) AS last_seen, " +
+      "(SELECT COUNT(DISTINCT e.day) FROM events e WHERE e.user_id = u.id) AS days_active, " +
+      "(SELECT COUNT(*) FROM marks m WHERE m.user_id = u.id AND m.s = 'applied') AS applied, " +
+      "(SELECT COUNT(*) FROM marks m WHERE m.user_id = u.id AND m.s = 'skipped') AS skipped " +
+      "FROM users u ORDER BY u.created_at DESC LIMIT 200"),
     anon_7: await all("SELECT name, COUNT(*) AS n FROM events WHERE user_id IS NULL AND substr(name, 1, 2) = 'a_' AND day >= ? GROUP BY name", since7),
     anon_days: await all("SELECT day, name, COUNT(*) AS n FROM events WHERE user_id IS NULL AND substr(name, 1, 2) = 'a_' AND day >= ? GROUP BY day, name", since30),
     feed: null,
