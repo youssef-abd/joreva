@@ -20,14 +20,13 @@ def dismiss_onboarding(pg):
 def session(b, sub):
     sub = sub + "-" + RUN
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("localStorage.setItem('jd-arrived', '1')")  # skip the first-visit welcome screen (region map, since 2026-12-05): it covers the list and blocks hovering a row
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda x: errs.append(str(x)))
     pg.goto(BASE + "/"); pg.wait_for_selector(".row", timeout=60000)
     dismiss_onboarding(pg)
     pg.evaluate("(sub) => fetch('/api/auth/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub, name: sub})})", sub)
     pg.reload(); pg.wait_for_selector(".row", timeout=60000); pg.wait_for_timeout(1500)
-    if pg.locator("#mapbox[data-open='1']").count():  # the region map opens over the list on a first visit (since 2026-12-05) and blocks hovering a row: close it
-        pg.locator("#mapbtn").click(); pg.wait_for_timeout(300)
     return ctx, pg, errs
 
 
