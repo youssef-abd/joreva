@@ -39,7 +39,7 @@ with sync_playwright() as p:
     checks.append(("the undo toast appears", "Candidature envoyée" in (a.locator("#tmsg").text_content() or "")))
     a.reload(); a.wait_for_selector(".row", timeout=60000); a.wait_for_timeout(1500)
     checks.append(("after a reload the role is still applied", a.locator(f'.row[data-id="{rid}"]').count() == 0 or int(a.locator('[data-tab="applied"] .n').text_content() or 0) >= 1))
-    a2 = actx.browser.new_context(viewport={"width": 390, "height": 844})
+    a2 = actx.browser.new_context(viewport={"width": 390, "height": 844}); a2.add_init_script("localStorage.setItem('jd-arrived', '1')")
     a2.add_cookies(actx.cookies()); p2 = a2.new_page(); p2.goto(BASE + "/"); p2.wait_for_selector(".row", timeout=60000); dismiss_onboarding(p2); p2.wait_for_timeout(1500)
     checks.append(("a second device of A sees the mark", int(p2.locator('[data-tab="applied"] .n').text_content() or 0) >= 1))
     bctx, bp, berr = session(b, "bob-ui")
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     checks.append(("B deletes the account from the Account dialog", bp.locator("#signin").text_content() == "Se connecter" and "supprim" in (bp.locator("#tmsg").text_content() or "")))
     a.locator("#signin").click(); a.wait_for_timeout(300); a.locator("#accout").click(); a.wait_for_timeout(1000)
     checks.append(("sign out clears the marks on this browser", a.locator('[data-tab="applied"] .n').text_content() == "0" and a.locator("#signin").text_content() == "Se connecter"))
-    c3 = b.new_context(viewport={"width": 1280, "height": 900}); pp = c3.new_page(); perr = []; pp.on("pageerror", lambda x: perr.append(str(x)))
+    c3 = b.new_context(viewport={"width": 1280, "height": 900}); c3.add_init_script("localStorage.setItem('jd-arrived', '1')"); pp = c3.new_page(); perr = []; pp.on("pageerror", lambda x: perr.append(str(x)))
     pp.goto(BASE + "/"); pp.wait_for_selector(".row", timeout=60000); dismiss_onboarding(pp); pp.wait_for_timeout(800)
     checks.append(("no match labels and a setup prompt before a profile", pp.locator(".row .fit").count() == 0 and pp.locator(".pf-ask").is_visible()))
     pp.locator(".pf-ask button").click(); pp.wait_for_timeout(300)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     pp.reload(); pp.wait_for_selector(".row", timeout=60000); pp.wait_for_timeout(800)
     checks.append(("the profile survives a reload (signed out, in this browser)", pp.locator(".row .fit.strong").count() > 0))
     aerr += perr
-    tctx = b.new_context(viewport={"width": 1280, "height": 900}); tp = tctx.new_page(); terr = []
+    tctx = b.new_context(viewport={"width": 1280, "height": 900}); tctx.add_init_script("localStorage.setItem('jd-arrived', '1')"); tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda x: terr.append(str(x)))
     tp.goto(BASE + "/"); tp.wait_for_selector(".row", timeout=60000)
     tp.evaluate("(sub) => fetch('/api/auth/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub, name: sub})})", "tour-ui-" + RUN)
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     tp.wait_for_timeout(300)
     tp.locator(".cm-tip button:text('Terminé')").click(); tp.wait_for_timeout(600)
     checks.append(("the tour is gone and the account was marked onboarded", tp.locator(".cm-block").count() == 0))
-    tctx2 = b.new_context(viewport={"width": 1280, "height": 900}); tctx2.add_cookies(tctx.cookies())
+    tctx2 = b.new_context(viewport={"width": 1280, "height": 900}); tctx2.add_init_script("localStorage.setItem('jd-arrived', '1')"); tctx2.add_cookies(tctx.cookies())
     tp2 = tctx2.new_page(); terr2 = []; tp2.on("pageerror", lambda x: terr2.append(str(x)))
     tp2.goto(BASE + "/"); tp2.wait_for_selector(".row", timeout=60000); tp2.wait_for_timeout(1200)
     checks.append(("a second device of the same account does not see the tour again", tp2.locator(".cm-block").count() == 0))
