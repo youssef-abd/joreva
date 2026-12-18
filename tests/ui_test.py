@@ -26,6 +26,8 @@ def session(b, sub):
     dismiss_onboarding(pg)
     pg.evaluate("(sub) => fetch('/api/auth/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sub, name: sub})})", sub)
     pg.reload(); pg.wait_for_selector(".row", timeout=60000); pg.wait_for_timeout(1500)
+    if pg.locator("#mapbox[data-open='1']").count():  # the region map opens over the list on a first visit (since 2026-12-05) and blocks hovering a row: close it
+        pg.locator("#mapbtn").click(); pg.wait_for_timeout(300)
     return ctx, pg, errs
 
 
