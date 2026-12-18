@@ -16,7 +16,7 @@ const store = {
   }
 };
 store.set("jd-opened", null);
-const state = { cur: "", openDays: /* @__PURE__ */ new Set(), dup: /* @__PURE__ */ new Map(), opened: /* @__PURE__ */ new Set(), last: "", jobs: [], run: {}, generated: "", marks: {}, tab: "new", fit: "all", place: "all", rtype: "", city: "", cityKeys: [], mapdata: null, q: "", prefs: { hidden: [], t: 0 }, fresh: /* @__PURE__ */ new Set(), tracker: null, user: null, trackerApplied: /* @__PURE__ */ new Set(), trackerRejected: /* @__PURE__ */ new Set(), token: "", sync: "off" };
+const state = { cur: "", openDays: /* @__PURE__ */ new Set(), dup: /* @__PURE__ */ new Map(), opened: /* @__PURE__ */ new Set(), last: "", jobs: [], run: {}, generated: "", marks: {}, tab: "new", fit: "all", place: "all", rtype: /* @__PURE__ */ new Set(), city: "", cityKeys: [], mapdata: null, q: "", prefs: { hidden: [], t: 0 }, fresh: /* @__PURE__ */ new Set(), tracker: null, user: null, trackerApplied: /* @__PURE__ */ new Set(), trackerRejected: /* @__PURE__ */ new Set(), token: "", sync: "off" };
 try {
   state.marks = JSON.parse(store.get("jd-marks") || "{}");
 } catch (e) {
@@ -151,13 +151,12 @@ function focusRole(id) {
   state.tab = statusOf(j.id, j.alias);
   state.q = "";
   state.place = "all";
-  state.rtype = "";
+  state.rtype = /* @__PURE__ */ new Set();
   state.city = "";
   state.cityKeys = [];
   state.fit = j.fit === "junior_fr" || j.fit === "alternance" ? j.fit : "all";
   $("q").value = "";
   $("place").value = "all";
-  $("rtype").value = "";
   $("fit").value = state.fit;
   if (j.first_seen) state.openDays.add(j.first_seen);
   state.cur = j.id;
@@ -202,7 +201,7 @@ const cityKey = (loc) => String(loc || "").split(",")[0].normalize("NFD").replac
 function visible(ignoreCity) {
   const q = state.q.trim().toLowerCase();
   const hid = new Set(state.prefs.hidden);
-  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && jorevaShow(j) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype || (j.role_type || "").split(" / ").includes(state.rtype)) && (!q || (j.title + " " + j.company).toLowerCase().includes(q) || [j.id, ...j.alias || []].includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
+  return state.jobs.filter((j) => !isRejected(j) && !isCopy(j) && !(DeskDup.flagged(j) && statusOf(j.id, j.alias) === "new") && !hid.has(j.place || "unknown") && jorevaShow(j) && (state.place === "all" || (j.place || "unknown") === state.place) && (!state.rtype.size || (j.role_type || "").split(" / ").some((t) => state.rtype.has(t))) && (!q || (j.title + " " + j.company).toLowerCase().includes(q) || [j.id, ...j.alias || []].includes(q)) && (ignoreCity || !state.city || state.cityKeys.includes(cityKey(j.location))));
 }
 const isRejected = (j) => [j.id, ...j.alias || []].some((k) => state.trackerRejected.has(k));
 function findCopies() {
@@ -986,25 +985,36 @@ $("mapbtn").addEventListener("click", () => {
 function buildTypes() {
   const n = {};
   for (const j of state.jobs) for (const t of (j.role_type || "").split(" / ")) if (t) n[t] = (n[t] || 0) + 1;
-  const sel = $("rtype");
-  sel.length = 1;
-  for (const t of Object.keys(n).sort((a, b) => n[b] - n[a])) sel.append(new Option(t, t));
-  sel.value = state.rtype;
+  const box = $("types-list");
+  box.textContent = "";
+  for (const t of Object.keys(n).sort((a, b) => n[b] - n[a])) {
+    const lab = el("label"), cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = state.rtype.has(t);
+    cb.addEventListener("change", () => {
+      cb.checked ? state.rtype.add(t) : state.rtype.delete(t);
+      render();
+    });
+    lab.append(cb, el("span", null, t), el("span", "n", String(n[t])));
+    box.append(lab);
+  }
+  $("types").querySelector("summary").textContent = state.rtype.size ? "Type (" + state.rtype.size + ")" : "Type";
 }
-$("rtype").addEventListener("change", (e) => {
-  state.rtype = e.target.value;
-  render();
-});
 $("place").addEventListener("change", (e) => {
   state.place = e.target.value;
   render();
 });
 document.addEventListener("pointerdown", (e) => {
-  const r = $("regions");
-  if (r.open && !r.contains(e.target)) r.open = false;
+  for (const id of ["regions", "types"]) {
+    const r = $(id);
+    if (r.open && !r.contains(e.target)) r.open = false;
+  }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $("regions").open = false;
+  if (e.key === "Escape") {
+    $("regions").open = false;
+    $("types").open = false;
+  }
 });
 $("q").addEventListener("input", (e) => {
   state.q = e.target.value;
