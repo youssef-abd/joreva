@@ -9,6 +9,10 @@
   setTimeout(reveal, 8000);
   const NAMES = { "Ile-de-France": "Île-de-France", "Lyon et Rhone-Alpes": "Auvergne-Rhône-Alpes", "Provence-Côte d'Azur": "Provence-Alpes-Côte d'Azur", "Bretagne hors Rennes": "Bretagne (hors Rennes)" };
   const nameOf = (k) => NAMES[k] || k;
+  // "Où on regarde" disclosure under the proof line (his request 2026-12-20): same real logos as the per-role badge (app.js's portalLogo).
+  // COMPANY_PAGES: update when .agents/skills/company-boards-search/companies.json's company count changes materially (99 on 2026-12-20).
+  const COMPANY_PAGES = 99;
+  const WHERE_LOOK = { linkedin: "LinkedIn", indeed: "Indeed", hellowork: "HelloWork", wttj: "Welcome to the Jungle", jobteaser: "JobTeaser", quirecrute: "QuiRecrute", freehire: "Freehire", polytech: "Polytech career", jooble: "Jooble", moovijob: "Moovijob", jobup: "Jobup", swissdevjobs: "SwissDevJobs", iagora: "iAgora", talent: "talent.com", monpremierposte: "MonPremierPoste" };
   let done;
   window.jorevaArrival = new Promise((r) => (done = r));
 
@@ -125,8 +129,43 @@
       el("p", "arrive-sub", "Pas besoin de fouiller 10 sites : Joreva les lit pour toi chaque jour et enlève ce qui fait perdre du temps."));
     const sheet = el("div", "arrive-sheet");
     const proof = el("ul", "arrive-proof");
-    [[total, "stages ouverts en ce moment"], [portals + 91, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et 91 pages carrière"], [removed, "doublons et reposts retirés automatiquement"]]
+    [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement"]]
       .forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
+
+    const whereToggle = el("button", "arrive-where-toggle"); whereToggle.type = "button";
+    whereToggle.setAttribute("aria-expanded", "false"); whereToggle.setAttribute("aria-controls", "arriveWhere");
+    whereToggle.append(svgEl("svg", { class: "chev", viewBox: "0 0 24 24", fill: "none" }), document.createTextNode("Voir où on regarde"));
+    whereToggle.firstChild.append(svgEl("path", { d: "M9 6l6 6-6 6", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    const wherePanel = el("div", "arrive-where"); wherePanel.id = "arriveWhere";
+    const whereInner = el("div", "arrive-where-inner");
+    const byPortal = {};
+    openJobs().forEach((j) => { if (j.portal) byPortal[j.portal] = (byPortal[j.portal] || 0) + 1; });
+    if (byPortal["company-boards"]) {
+      const cat = el("div", "where-cat"); cat.append(el("h3", null, "Directement chez l'entreprise"));
+      const grid = el("div", "where-grid");
+      const chip = el("span", "where-chip big");
+      chip.append(portalLogo({ portal: "company-boards", company: "Pages carrière" }), document.createTextNode(COMPANY_PAGES + "+ pages carrière"));
+      grid.append(chip); cat.append(grid); whereInner.append(cat);
+    }
+    const boards = Object.keys(byPortal).filter((k) => k !== "company-boards" && WHERE_LOOK[k]).sort((a, b) => byPortal[b] - byPortal[a]);
+    if (boards.length) {
+      const cat = el("div", "where-cat"); cat.append(el("h3", null, "Sites d'offres"));
+      const grid = el("div", "where-grid");
+      boards.forEach((k) => {
+        const chip = el("span", "where-chip");
+        chip.append(portalLogo({ portal: k, company: WHERE_LOOK[k] }), document.createTextNode(WHERE_LOOK[k]));
+        grid.append(chip);
+      });
+      cat.append(grid); whereInner.append(cat);
+    }
+    whereInner.append(el("div", "where-foot", (boards.length + (byPortal["company-boards"] ? 1 : 0)) + " sources vérifiées à chaque passage · stages, tes régions."));
+    wherePanel.append(whereInner);
+    whereToggle.addEventListener("click", () => {
+      const open = whereToggle.getAttribute("aria-expanded") === "true";
+      whereToggle.setAttribute("aria-expanded", String(!open));
+      wherePanel.classList.toggle("open", !open);
+      track(open ? "a_where_close" : "a_where_open");
+    });
     const ask = el("div", "arrive-ask");
     ask.append(el("h2", null, "Où cherches-tu ?"), el("span", null, "Touche une ou plusieurs régions sur la carte."));    const chips = el("div", "arrive-chips");
     const keys = Object.keys(n).sort((a, b) => n[b] - n[a]);
@@ -144,7 +183,7 @@
     go.addEventListener("click", () => choose(picked));
     const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
-    top.append(proof);
+    top.append(proof, whereToggle, wherePanel);
     const swipe = el("p", "arrive-swipe", "Ou glisse pour voir toutes les régions →");  // phone only: the chips are one sideways row there
     chips.addEventListener("scroll", () => swipe.classList.add("seen"), { once: true, passive: true });
     sheet.append(ask, swipe, chips, more, go, all);

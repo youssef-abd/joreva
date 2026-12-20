@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const spaced = (s) => fold(s).replace(/\bst\b\.?-?/g, "saint ").replace(/\bfull[ -]stack\b/g, "fullstack").replace(/[^a-z0-9+#]+/g, " ").replace(/\bgeneva\b/g, "geneve").trim();
+  const spaced = (s) => fold(s).replace(/\bst\b\.?-?/g, "saint ").replace(/\bste\b\.?-?/g, "sainte ").replace(/\bfull[ -]stack\b/g, "fullstack").replace(/[^a-z0-9+#]+/g, " ").replace(/\bgeneva\b/g, "geneve").replace(/\bgenf\b/g, "geneve").replace(/\bbern\b/g, "berne").replace(/\bbasel\b/g, "bale").replace(/\bluzern\b/g, "lucerne").replace(/\bbrussels\b/g, "bruxelles").trim();
   const GENERIC = /\b(group|groupe|sa|ag|sas|sarl|gmbh|en france|france|switzerland|suisse|systems|technologies|holding|international)\b/g;
   const memo = (f) => {
     const m = /* @__PURE__ */ new Map();
@@ -20,8 +20,11 @@
     return a.startsWith(b) || b.startsWith(a) || Math.min(a.length, b.length) >= 8 && (a.includes(b) || b.includes(a));
   };
   const family = memo((c) => {
-    const m = /^(capgemini|sogeti|sopra|thales)/.exec(cnorm(c));
-    return m ? m[1] === "sogeti" ? "capgemini" : m[1] : "";
+    const m = /^(capgemini|sogeti|sopra|thales|tcs|tataconsultancyservices)/.exec(cnorm(c));
+    if (!m) return "";
+    if (m[1] === "sogeti") return "capgemini";
+    if (m[1] === "tataconsultancyservices") return "tcs";
+    return m[1];
   });
   const sameGroup = (a, b) => !!family(a) && family(a) === family(b) || sameCompany(a, b);
   const reposter = memo((c) => /^talentsh/.test(cnorm(c)));
@@ -137,7 +140,7 @@
         }
         const hide = same && sameCity(r, b);
         if (!hide && (a.status === "skipped" || repost && r.n < 4)) continue;
-        if (hide || !out.has(j.id)) out.set(j.id, { hide, title: a.role, company: a.company, city: loc || [...b.named][0] || "", status: a.status });
+        if (hide || !out.has(j.id)) out.set(j.id, { hide, title: a.role, company: a.company, city: loc || [...b.named][0] || "", status: a.status, stem: !same, repost, jobCity: r.city });
         if (hide) break;
       }
     }

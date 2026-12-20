@@ -72,6 +72,28 @@ body.arriving { overflow: hidden; }
 .arrive-proof li { display: flex; gap: 8px; }
 .arrive-proof b { min-width: 30px; }
 .arrive-proof b { color: var(--text); }
+
+/* "Voir où on regarde" disclosure under the proof line (his request 2026-12-20): folds the source list into the same card instead of a second screen. */
+.arrive-where-toggle {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule);
+  background: none; border-left: none; border-right: none; border-bottom: none; width: 100%;
+  color: var(--text); font: 500 13px/1 inherit; cursor: pointer; text-align: left;
+}
+.arrive-where-toggle .chev { width: 13px; height: 13px; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); flex: none; color: var(--muted); }
+.arrive-where-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.arrive-where { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(.22, 1, .36, 1); }
+.arrive-where.open { grid-template-rows: 1fr; }
+.arrive-where-inner { overflow: hidden; }
+.where-cat { padding-top: 12px; }
+.where-cat h3 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.where-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.where-chip {
+  display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 5px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--raised); font-size: 12px; font-weight: 500;
+}
+.where-chip.big { background: var(--active); font-weight: 600; }
+.where-chip .who-logo { width: 16px; height: 16px; border-radius: 4px; padding: 2px; }
+.where-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 11px; }
 .arrive-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .arrive-chips .chip { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 13px; background: var(--soft); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
 .arrive-chips .chip:hover { border-color: var(--text); }

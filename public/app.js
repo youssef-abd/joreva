@@ -16,7 +16,12 @@ const store = {
   }
 };
 store.set("jd-opened", null);
-const state = { cur: "", openDays: /* @__PURE__ */ new Set(), dup: /* @__PURE__ */ new Map(), opened: /* @__PURE__ */ new Set(), last: "", jobs: [], run: {}, generated: "", marks: {}, tab: "new", fit: "all", place: "all", rtype: /* @__PURE__ */ new Set(), city: "", cityKeys: [], mapdata: null, q: "", prefs: { hidden: [], t: 0 }, fresh: /* @__PURE__ */ new Set(), tracker: null, user: null, trackerApplied: /* @__PURE__ */ new Set(), trackerRejected: /* @__PURE__ */ new Set(), token: "", sync: "off" };
+const state = { cur: "", openDays: /* @__PURE__ */ new Set(), dup: /* @__PURE__ */ new Map(), opened: /* @__PURE__ */ new Set(), askedOpen: /* @__PURE__ */ new Set(), last: "", jobs: [], run: {}, generated: "", marks: {}, tab: "new", fit: "all", place: "all", rtype: /* @__PURE__ */ new Set(), city: "", cityKeys: [], mapdata: null, q: "", prefs: { hidden: [], t: 0 }, fresh: /* @__PURE__ */ new Set(), tracker: null, user: null, trackerApplied: /* @__PURE__ */ new Set(), trackerRejected: /* @__PURE__ */ new Set(), token: "", sync: "off", closedStages: /* @__PURE__ */ new Set(["rejected"]), openPipeMore: /* @__PURE__ */ new Set(), openPipeMonths: /* @__PURE__ */ new Set() };
+if (state.token && store.get("jd-ident") !== state.token) {
+  store.set("jd-marks", null);
+  store.set("jd-prefs", null);
+  store.set("jd-ident", state.token);
+}
 try {
   state.marks = JSON.parse(store.get("jd-marks") || "{}");
 } catch (e) {
@@ -36,6 +41,20 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
+const PORTAL_LOGO = { linkedin: 1, indeed: 1, hellowork: 1, wttj: 1, jobteaser: 1, quirecrute: 1, freehire: 1, polytech: 1, jooble: 1, moovijob: 1, jobup: 1, swissdevjobs: 1 };
+function portalLogo(j) {
+  const initial = (j.company || j.portal || "?").trim().slice(0, 1).toUpperCase();
+  if (!PORTAL_LOGO[j.portal]) return el("span", "who-logo fallback", initial);
+  const img = document.createElement("img");
+  img.className = "who-logo";
+  img.alt = "";
+  img.loading = "lazy";
+  img.width = 28;
+  img.height = 28;
+  img.src = "icons/sources/" + j.portal + ".png";
+  img.addEventListener("error", () => img.replaceWith(el("span", "who-logo fallback", initial)));
+  return img;
+}
 const safeUrl = (u) => {
   try {
     const x = new URL(u);
@@ -45,6 +64,7 @@ const safeUrl = (u) => {
   }
 };
 const fmtDay = (iso) => iso === (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA") ? "Aujourd'hui" : (/* @__PURE__ */ new Date(iso + "T12:00:00")).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const fmtMonth = (ym) => (/* @__PURE__ */ new Date(ym + "-15T12:00:00")).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 const statusOf = (id, alias) => {
   for (const k of [id, ...alias || []]) {
     if (state.marks[k] && state.marks[k].s) return state.marks[k].s;
@@ -62,7 +82,7 @@ async function api(method, body) {
 }
 function setSync(s) {
   state.sync = s;
-  if ($("syncbtn")) $("syncbtn").textContent = { off: "Sync off", on: "Synced", err: "Sync failed, retry" }[s];
+  if ($("syncbtn")) $("syncbtn").textContent = { off: "Sign in", on: "Account", err: "Sync failed, retry" }[s];
   const w = $("whoami");
   w.hidden = !(s === "on" && state.user);
   if (!w.hidden) {
@@ -138,6 +158,12 @@ function showOpened() {
     void b.offsetWidth;
     b.classList.add("pulse");
   }
+  const id = state.last;
+  if (id && state.opened.has(id) && !state.askedOpen.has(id)) {
+    state.askedOpen.add(id);
+    const j = state.jobs.find((x) => x.id === id || (x.alias || []).includes(id));
+    showToast("Did you apply to " + (j && j.company || "this role") + "?", () => answer(id, "applied"), "Applied");
+  }
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") showOpened();
@@ -171,6 +197,7 @@ function focusRole(id) {
 const ROLE_LINK = new URLSearchParams(location.search).get("role") || "";
 function mark(id, s) {
   state.opened.delete(id);
+  state.askedOpen.delete(id);
   if (state.last === id) {
     state.last = "";
     store.set("jd-opened", null);
@@ -214,6 +241,12 @@ function findCopies() {
   }
 }
 const isCopy = (j) => !!(state.dup.get(j.id) || {}).hide && statusOf(j.id, j.alias) === "new";
+function dupNote(copy) {
+  const lead = copy.repost ? "Republiée ailleurs" : copy.stem ? "Peut-être le même rôle" : "Même rôle";
+  if (!copy.city) return lead + ", ville inconnue";
+  const here = copy.jobCity && copy.jobCity !== copy.city ? " (celle-ci : " + copy.jobCity.replace(/^./, (c) => c.toUpperCase()) + ")" : "";
+  return lead + ", autre ville : " + copy.city + here;
+}
 function twinOf(j) {
   const list = (j.twins || []).map((id) => state.jobs.find((x) => x.id === id || (x.alias || []).includes(id))).filter((x) => x && x !== j).map((row) => ({ row, status: statusOf(row.id, row.alias) }));
   return list.find((t) => t.status !== "new") || list.find((t) => !t.row.closed) || null;
@@ -275,10 +308,11 @@ function tally(cells) {
   return t;
 }
 let toastTimer = 0, undoFn = null;
-function showToast(msg, undo) {
+function showToast(msg, actionFn, label) {
   $("tmsg").textContent = msg;
-  undoFn = undo;
-  $("tundo").hidden = !undo;
+  undoFn = actionFn;
+  $("tundo").hidden = !actionFn;
+  $("tundo").textContent = label || "Undo";
   const t = $("toast");
   t.classList.remove("out");
   t.hidden = false;
@@ -356,7 +390,7 @@ function rowFor(j) {
   meta.append(document.createTextNode([j.company, j.location, pl, j.portal + (j.also && j.also.length ? " +" + j.also.join(" +") : ""), !done && j.start ? "début " + j.start.replace(/^début /, "") : ""].filter(Boolean).join(" · ")));
   who.append(t, meta);
   const copy = !done && state.dup.get(j.id);
-  if (copy) who.append(el("span", "m dupnote", "Déjà postulé ? " + [copy.company, copy.title, copy.city || "ville inconnue"].join(" · ")));
+  if (copy) who.append(el("span", "m dupnote", dupNote(copy)));
   const twin = !done && !copy && twinOf(j);
   if (twin) who.append(el("span", "m dupnote", "Même texte que " + (twin.status === "new" ? "" : twin.status + " : ") + [twin.row.company || "entreprise inconnue", twin.row.title, twin.row.location].filter(Boolean).join(" · ")));
   const acts = el("div", "acts");
@@ -410,6 +444,9 @@ function rowFor(j) {
   row.addEventListener("click", (e) => {
     if (matchMedia("(hover: hover) and (pointer: fine)").matches && !e.target.closest("a, button, select, input")) setCur(state.cur === j.id ? "" : j.id);
   });
+  const wtext = el("div", "who-text");
+  while (who.firstChild) wtext.append(who.firstChild);
+  who.append(portalLogo(j), wtext);
   row.append(who, done ? doneCol(j, st) : typeCol(j), acts);
   return row;
 }
@@ -748,11 +785,12 @@ function render() {
   const counts = { new: 0, applied: 0, skipped: 0 };
   v.forEach((j) => counts[statusOf(j.id, j.alias)]++);
   const extra = savedRows();
-  extra.forEach((j) => counts[j.savedState]++);
+  const extraVisible = state.place === "all" && !state.city ? extra : [];
+  extraVisible.forEach((j) => counts[j.savedState]++);
   for (const k of Object.keys(counts)) $("n-" + k).textContent = counts[k];
   $("n-saved").textContent = (state.saved || []).filter((o) => savedState(o) === "new").length;
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
-  document.querySelector(".filters").classList.toggle("pipe-only", state.tab === "pipeline" || state.tab === "saved");
+  document.querySelector(".filters").classList.toggle("pipe-only", state.tab === "pipeline" || state.tab === "saved" || state.tab === "sources");
   const hid = new Set(state.prefs.hidden);
   const all = state.jobs.filter((j) => statusOf(j.id, j.alias) === "new" && !j.closed && !isCopy(j) && !hid.has(j.place || "unknown"));
   const core = all.filter((j) => (j.good || []).some((g) => CORE.test(g))).length;
@@ -766,18 +804,22 @@ function render() {
   renderRunLine();
   const list = $("list");
   list.textContent = "";
-  const T = { new: "Nouvelles offres", applied: "Candidatures", skipped: "Ignorées", pipeline: "Suivi", saved: "Offres enregistrées" };
+  const T = { new: "Nouvelles offres", applied: "Candidatures", skipped: "Ignorées", pipeline: "Suivi", saved: "Offres enregistrées", sources: "Sources" };
   $("title").textContent = T[state.tab] || "Nouvelles offres";
   document.title = state.tab === "new" ? "Joreva" : T[state.tab] + " · Joreva";
   if (state.tab === "pipeline") return renderPipeline(list);
   if (state.tab === "saved") return renderSaved(list);
-  const rows = v.filter((j) => statusOf(j.id, j.alias) === state.tab).concat(extra.filter((j) => j.savedState === state.tab));
+  if (state.tab === "sources") {
+    $("finding").textContent = "";
+    return renderSourcesTab(list);
+  }
+  const rows = v.filter((j) => statusOf(j.id, j.alias) === state.tab).concat(extraVisible.filter((j) => j.savedState === state.tab));
   if (state.tab !== "new") {
     const wait = state.tab === "applied" && hasStages() ? rows.filter((j) => stageOf(j) === "applied" && doneDay(j) && daysSince(doneDay(j)) >= 7).length : 0;
     $("finding").textContent = state.tab === "applied" ? rows.length ? rows.length + " candidature" + (rows.length === 1 ? "" : "s") + "." : "Aucune candidature pour l'instant." : rows.length ? rows.length + " ignorée" + (rows.length === 1 ? "" : "s") + ". Elles restent hors de ta liste ; Annuler permet de les remettre." : "Rien d'ignoré.";
     if (state.tab === "applied" && rows.length) {
       const wk = rows.filter((j) => doneDay(j) && daysSince(doneDay(j)) < 7).length;
-      const cells = hasStages() ? [["No reply, 7+ days", wait, wait > 0], ["Applied", rows.length], ["Interviews", rows.filter((j) => stageOf(j) === "interview").length], ["Offers", rows.filter((j) => stageOf(j) === "offer").length]] : [["Candidatures", rows.length], ["Ces 7 derniers jours", wk]];
+      const cells = hasStages() ? [["Applied", rows.length], ["Interviews", rows.filter((j) => stageOf(j) === "interview").length], ["Offers", rows.filter((j) => stageOf(j) === "offer").length]] : [["Candidatures", rows.length], ["Ces 7 derniers jours", wk]];
       list.append(tally(cells));
     }
   }
@@ -855,6 +897,58 @@ function buildPlaces() {
 }
 const ORDER = ["offer", "interview", "test", "applied", "drafted", "rejected"];
 const STAGE_WORD = { offer: "Offers", interview: "Interviews", test: "Online tests and questionnaires", applied: "Waiting for a reply", drafted: "Drafted, not sent", rejected: "Rejected" };
+const MOVE = ["applied", "test", "interview", "offer"];
+const PIPE_CAP = 10;
+function pipeRow(r, k, canMove) {
+  const n = r.date ? daysSince(r.date) : null, ci = MOVE.indexOf(k);
+  const row = el("div", "row pipe"), who = el("div", "who");
+  who.append(el("span", "t", r.company), el("span", "m", r.role));
+  if (/^https?:/.test(r.url || "")) {
+    const link = el("a", "m", "Open the offer");
+    link.href = r.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    who.append(link);
+  }
+  const mid = el("div", "doneinfo");
+  mid.append(el("span", "stagechip " + k, STAGE_LABEL[k] || (k === "drafted" ? "Drafted" : k)));
+  const acts = el("div", "acts datecol");
+  const old = k === "applied" && n != null && n >= 14;
+  const sub = el("span", "sub num" + (old ? " calmdot" : ""), n == null ? "" : k === "applied" ? (old ? "● " : "") + agoDays(n) : "");
+  acts.append(el("span", "num", r.date || "—"), sub);
+  row.append(who, mid, acts);
+  if (canMove) {
+    const a = el("div", "bact");
+    if (/^https?:/.test(r.url || "")) {
+      const o = el("a", "btn text", "Open");
+      o.href = r.url;
+      o.target = "_blank";
+      o.rel = "noopener noreferrer";
+      a.append(o);
+    }
+    if (ci > 0) {
+      const pv = MOVE[ci - 1], label = k === "test" ? "Mark test done" : "← " + STAGE_LABEL[pv];
+      const bk = el("button", "btn text", label);
+      bk.type = "button";
+      bk.onclick = () => moveStage(r.id, pv);
+      a.append(bk);
+    }
+    if (ci >= 0 && ci < MOVE.length - 1 && k !== "applied") {
+      const nx = MOVE[ci + 1], b = el("button", "btn", "→ " + STAGE_LABEL[nx]);
+      b.type = "button";
+      b.onclick = () => moveStage(r.id, nx);
+      a.append(b);
+    }
+    if (k !== "rejected") {
+      const rj = el("button", "btn text", "Rejected");
+      rj.type = "button";
+      rj.onclick = () => moveStage(r.id, "rejected");
+      a.append(rj);
+    }
+    if (a.childNodes.length) row.append(a);
+  }
+  return row;
+}
 function renderPipeline() {
 }
 const savedRows = () => [];
@@ -998,7 +1092,8 @@ function buildTypes() {
     lab.append(cb, el("span", null, t), el("span", "n", String(n[t])));
     box.append(lab);
   }
-  $("types").querySelector("summary").textContent = state.rtype.size ? "Type (" + state.rtype.size + ")" : "Type";
+  const rs = $("types").querySelector("summary");
+  rs.textContent = state.rtype.size ? "Type (" + state.rtype.size + ")" : "Type";
 }
 $("place").addEventListener("change", (e) => {
   state.place = e.target.value;
