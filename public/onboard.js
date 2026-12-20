@@ -5,12 +5,13 @@
 (() => {
   const KEY = "jd-onboarded";
 
+  // Reordered 2026-12-20 (marketing-skills onboarding pass): straight to the core loop (open, mark applied) before
+  // personalization, and the old centered intro step was cut -- it only repeated what arrival.js's headline just said.
   const STEPS = [
-    { sel: null, text: "Joreva rassemble les stages de LinkedIn, Indeed, Welcome to the Jungle, HelloWork et de 99 pages carrière d'entreprises. Plus besoin de faire le tour de chaque site : tout est ici, sans doublons." },  // his wording request 2026-12-05; count kept in sync by hand with arrival.js's COMPANY_PAGES (99 on 2026-12-20)
-    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou premier emploi." },
-    { sel: ".row:not(.done) a.btn", text: "Ouvrir : tu vas sur l'annonce et tu postules." },
-    { sel: ".row:not(.done) button.btn:not(.text)", text: "Une fois postulé, clique Postulé ici pour la cocher. Pareil pour les autres." },
-    { sel: "#signin", text: "Connecte-toi pour garder tout ça sur tous tes appareils." },
+    { sel: ".row:not(.done) a.btn", text: "Ouvrir : direction l'annonce, tu postules là-bas, zéro détour." },
+    { sel: ".row:not(.done) button.btn:not(.text)", text: "Une fois postulé, coche Postulé ici. Joreva s'en souvient et ne te la remontre plus." },
+    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou premier emploi — pour voir d'un coup d'œil les offres qui te correspondent." },
+    { sel: "#signin", text: "Connecte-toi pour garder tes régions, ton profil et tes candidatures sur tous tes appareils." },
   ];
 
   let i = 0, ro = null, signedIn = false;
