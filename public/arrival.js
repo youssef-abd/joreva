@@ -105,7 +105,7 @@
     const n = counts(), sel = [...picked].reduce((s, x) => s + (n[x] || 0), 0);
     panel.querySelectorAll("[data-k]").forEach((e) => { const on = picked.has(e.dataset.k); e.classList.toggle("on", on); if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", String(on)); });
     const go = panel.querySelector(".arrive-go");
-    go.textContent = picked.size ? "Voir les " + sel + " stages" : "Touche une ou plusieurs régions";
+    go.textContent = picked.size ? "Voir les " + sel + " stages" : "Choisis ta région pour voir tes stages";
     go.disabled = !picked.size;
   }
 
@@ -125,8 +125,9 @@
     drawMap(n, stage);
     const card = el("div", "arrive-card");
     const top = el("div", "arrive-top");
-    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Tous les stages en informatique, au même endroit."),
-      el("p", "arrive-sub", "Pas besoin de fouiller 10 sites : Joreva les lit pour toi chaque jour et enlève ce qui fait perdre du temps."));
+    // Hook copy (marketing-skills copywriting pass, his go 2026-12-20): pain-relief headline with the live count as proof, not a feature description.
+    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Arrête de chercher. " + total + " stages t'attendent déjà."),
+      el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour — LinkedIn, Welcome to the Jungle, HelloWork, Indeed et " + COMPANY_PAGES + " pages carrière d'entreprises — et retire les doublons avant que tu les voies."));
     const sheet = el("div", "arrive-sheet");
     const proof = el("ul", "arrive-proof");
     [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement"]]
@@ -181,7 +182,7 @@
     setMore();
     const go = el("button", "arrive-go"); go.type = "button";
     go.addEventListener("click", () => choose(picked));
-    const all = el("button", "arrive-all", "Voir toute la France et la Suisse"); all.type = "button";
+    const all = el("button", "arrive-all", "Voir les " + total + " stages, partout en France et en Suisse"); all.type = "button";
     all.addEventListener("click", () => choose(null));
     top.append(proof, whereToggle, wherePanel);
     const swipe = el("p", "arrive-swipe", "Ou glisse pour voir toutes les régions →");  // phone only: the chips are one sideways row there
