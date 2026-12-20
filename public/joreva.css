@@ -73,7 +73,14 @@ body.arriving { overflow: hidden; }
 .arrive-proof b { min-width: 30px; }
 .arrive-proof b { color: var(--text); }
 
-/* "Voir où on regarde" disclosure under the proof line (his request 2026-12-20): folds the source list into the same card instead of a second screen. */
+/* Trust strip (his request 2026-12-20): real source logos, always visible right after the proof stats -- not gated behind a click,
+   per the CRO skill's "recognizable logos, placed near the benefit claim" rule. Bigger than the per-role .who-logo badge: here the
+   logo itself IS the message, not a secondary mark next to a title. */
+.arrive-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.arrive-strip .who-logo { width: 32px; height: 32px; border-radius: 9px; }
+.arrive-strip .who-logo.fallback { font-size: 13px; }
+
+/* "Voir toutes les sources" disclosure under the strip (his request 2026-12-05): the full per-source counts, one click deeper. */
 .arrive-where-toggle {
   display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule);
   background: none; border-left: none; border-right: none; border-bottom: none; width: 100%;
