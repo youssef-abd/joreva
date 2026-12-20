@@ -62,7 +62,8 @@ body.arriving { overflow: hidden; }
 .arrive-stage { position: absolute; left: 400px; right: 0; top: 0; bottom: 0; padding: 28px 28px 28px 0; }
 .arrive-card { position: absolute; left: 24px; top: 24px; bottom: 24px; width: 352px; box-sizing: border-box; padding: 22px 20px; border-radius: 30px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
   background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow); }
-.arrive-brand { font-weight: 600; font-size: 17px; margin-bottom: 14px; }
+.arrive-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; margin-bottom: 14px; }
+.arrive-free { font-weight: 600; font-size: 11px; letter-spacing: .02em; color: var(--primary-ink); background: var(--primary); padding: 2px 8px; border-radius: 999px; }
 .arrive h1 { margin: 0; font-size: 26px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; }
 .arrive-ask h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
 .arrive-ask span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }

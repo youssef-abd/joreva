@@ -119,19 +119,23 @@
     const n = counts(), total = openJobs().length;
     const removed = state.jobs.filter((j) => !j.closed && (isCopy(j) || (window.DeskDup && DeskDup.flagged(j)))).length;
     const portals = new Set(state.jobs.map((j) => j.portal).filter(Boolean)).size;
+    const hot = openJobs().filter((j) => (j.applicants || 0) >= 100).length;  // real count, same field as app.js's "100+ candidats" badge
     panel.textContent = "";
     panel.append(el("div", "arrive-glow a"), el("div", "arrive-glow b"));
     const stage = el("div", "arrive-stage");
     drawMap(n, stage);
     const card = el("div", "arrive-card");
     const top = el("div", "arrive-top");
-    // Hook copy (marketing-skills copywriting pass, his go 2026-12-20): pain-relief headline with the live count as proof, not a feature description.
-    top.append(el("div", "arrive-brand", "Joreva"), el("h1", null, "Arrête de chercher. " + total + " stages t'attendent déjà."),
+    // Hook copy (marketing-skills copywriting + psychology pass, his go 2026-12-20): pain-relief headline with the live count as
+    // proof, "Gratuit" stated plainly (zero-price effect), not a feature description.
+    const brand = el("div", "arrive-brand"); brand.append(document.createTextNode("Joreva"), el("span", "arrive-free", "Gratuit"));
+    top.append(brand, el("h1", null, "Arrête de chercher. " + total + " stages t'attendent déjà."),
       el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour — LinkedIn, Welcome to the Jungle, HelloWork, Indeed et " + COMPANY_PAGES + " pages carrière d'entreprises — et retire les doublons avant que tu les voies."));
     const sheet = el("div", "arrive-sheet");
     const proof = el("ul", "arrive-proof");
-    [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement"]]
-      .forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
+    const proofItems = [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement : des heures de tri en moins"]];
+    if (hot) proofItems.push([hot, "stages ont déjà 100+ candidatures — vois les nouvelles avant d'en arriver là"]);  // loss aversion, only shown when genuinely true
+    proofItems.forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
 
     // Trust strip (his request 2026-12-20, backed by the CRO skill's "recognizable logos, placed near the benefit claim" rule):
     // real logos shown right away, no click needed -- the full per-source breakdown stays behind the toggle below, only the strip is always-on.
