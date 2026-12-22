@@ -1,0 +1,17 @@
+name: data-refresh-check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the feed builder (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: youssef-abd/ai-job-search
+          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
+          path: builder
+      - name: Count only
+        run: echo "files=$(git -C builder ls-files | wc -l)"
