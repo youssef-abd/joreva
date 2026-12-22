@@ -102,6 +102,19 @@ body.arriving { overflow: hidden; }
 .where-chip.big { background: var(--active); font-weight: 600; }
 .where-chip .who-logo { width: 16px; height: 16px; border-radius: 4px; padding: 2px; }
 .where-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 11px; }
+
+/* Persistent sources badge in the title row (sources-badge.js, his request 2026-12-22): same where-cat/where-grid/
+   where-chip markup as the arrival screen's panel, just a different trigger and home. */
+.src-badge { margin-top: 10px; max-width: 420px; }
+.src-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--raised); color: var(--muted); font: 600 12px/1 inherit; cursor: pointer;
+}
+.src-toggle .chev { width: 12px; height: 12px; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); flex: none; }
+.src-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.src-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(.22, 1, .36, 1); }
+.src-panel.open { grid-template-rows: 1fr; }
+.src-panel-inner { overflow: hidden; }
 .arrive-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .arrive-chips .chip { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 13px; background: var(--soft); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
 .arrive-chips .chip:hover { border-color: var(--text); }
