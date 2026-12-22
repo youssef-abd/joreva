@@ -15,6 +15,10 @@
 
     const toggle = el("button", "src-toggle"); toggle.type = "button";
     toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "srcPanel");
+    // A taste of real logos before the click (his call 2026-12-22): recognition beats reading, same logic as the
+    // arrival screen's always-visible strip -- the top 3 sources by count, shown right on the closed pill.
+    const taste = Object.keys(byPortal).filter((k) => k === "company-boards" || WHERE_LOOK[k]).sort((a, b) => byPortal[b] - byPortal[a]).slice(0, 3);
+    taste.forEach((k) => toggle.append(portalLogo(k === "company-boards" ? { portal: "company-boards", company: "Pages carrière" } : { portal: k, company: WHERE_LOOK[k] })));
     const chev = svgEl("svg", { class: "chev", viewBox: "0 0 24 24", fill: "none" });
     chev.append(svgEl("path", { d: "M9 6l6 6-6 6", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }));
     toggle.append(document.createTextNode((portals + COMPANY_PAGES) + " sources"), chev);

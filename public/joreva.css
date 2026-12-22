@@ -110,6 +110,7 @@ body.arriving { overflow: hidden; }
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--raised); color: var(--muted); font: 600 12px/1 inherit; cursor: pointer;
 }
+.src-toggle .who-logo { width: 16px; height: 16px; border-radius: 4px; padding: 2px; }
 .src-toggle .chev { width: 12px; height: 12px; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); flex: none; }
 .src-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
 .src-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(.22, 1, .36, 1); }
