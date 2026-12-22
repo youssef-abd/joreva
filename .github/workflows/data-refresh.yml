@@ -1,0 +1,65 @@
+name: data-refresh
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [full, check, deploy]
+        default: full
+      group:
+        type: choice
+        options: [core, extra, light, light_extra, junior, junior_b, alternance, alternance_b]
+        default: core
+      manual:
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Fetch the builder (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: youssef-abd/ai-job-search
+          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
+          path: builder
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache
+            ~/.npm
+            ~/.bun/install/cache
+          key: dl-${{ runner.os }}-${{ hashFiles('builder/scripts/ci_run.sh') }}
+          restore-keys: dl-${{ runner.os }}-
+
+      - name: Refresh
+        working-directory: builder
+        env:
+          MODE: ${{ inputs.mode }}
+          GROUP: ${{ inputs.group }}
+          MANUAL: ${{ inputs.manual }}
+          RUNNER_CF_TOKEN: ${{ secrets.RUNNER_CF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+        run: bash scripts/ci_run.sh
