@@ -9,7 +9,7 @@ on:
         default: full
       group:
         type: choice
-        options: [core, extra, light, light_extra, junior, junior_b, alternance, alternance_b]
+        options: [core, extra, light, light_extra, junior, junior_b, alternance, alternance_b, confirmed, confirmed_b]
         default: core
       manual:
         type: choice
