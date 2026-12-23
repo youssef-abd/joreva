@@ -16,6 +16,7 @@ const store = {
   }
 };
 store.set("jd-opened", null);
+const HIDDEN_PLACES = /* @__PURE__ */ new Set(["Suisse romande", "Luxembourg"]); // hidden on Joreva, onboarding and desk alike (his decision 2026-12-23)
 const state = { cur: "", openDays: /* @__PURE__ */ new Set(), dup: /* @__PURE__ */ new Map(), opened: /* @__PURE__ */ new Set(), askedOpen: /* @__PURE__ */ new Set(), last: "", jobs: [], run: {}, generated: "", marks: {}, tab: "new", fit: "all", place: "all", rtype: /* @__PURE__ */ new Set(), city: "", cityKeys: [], mapdata: null, q: "", prefs: { hidden: [], t: 0 }, fresh: /* @__PURE__ */ new Set(), tracker: null, user: null, trackerApplied: /* @__PURE__ */ new Set(), trackerRejected: /* @__PURE__ */ new Set(), token: "", sync: "off", closedStages: /* @__PURE__ */ new Set(["rejected"]), openPipeMore: /* @__PURE__ */ new Set(), openPipeMonths: /* @__PURE__ */ new Set() };
 if (state.token && store.get("jd-ident") !== state.token) {
   store.set("jd-marks", null);
@@ -707,7 +708,7 @@ function buildMap() {
   const svg = svgEl("svg", { viewBox: "0 0 " + m.w + " " + m.h, role: "group", "aria-label": "Map of roles by city" });
   svg.style.setProperty("--ar", m.w / m.h);
   const land = svgEl("g", {});
-  [["o", "land-o"], ["fr", "land"], ["ch", "land-ch"], ["lu", "land-lu"]].forEach(([k, cls]) => land.append(svgEl("path", { d: m.paths[k], class: cls })));
+  [["o", "land-o"], ["fr", "land"]].forEach(([k, cls]) => land.append(svgEl("path", { d: m.paths[k], class: cls })));
   const layer = svgEl("g", {});
   svg.append(land, layer);
   const ctl = el("div", "mapctl"), mk = (label, aria, fn) => {
@@ -865,7 +866,7 @@ function buildPlaces() {
     const k = j.place || "unknown";
     n[k] = (n[k] || 0) + 1;
   });
-  const base = ["Lyon et Rhone-Alpes", "Grand Est", "Suisse romande", "Luxembourg", "Rennes", "Ile-de-France", "Occitanie", "Hauts-de-France", "Pays de la Loire", "Nouvelle-Aquitaine", "Provence-Côte d'Azur", "Clermont-Ferrand", "Bretagne hors Rennes", "Normandie", "Centre-Val de Loire", "Bourgogne-Franche-Comté"], tail = ["Autre", "unknown"];
+  const base = ["Lyon et Rhone-Alpes", "Grand Est", "Rennes", "Ile-de-France", "Occitanie", "Hauts-de-France", "Pays de la Loire", "Nouvelle-Aquitaine", "Provence-Côte d'Azur", "Clermont-Ferrand", "Bretagne hors Rennes", "Normandie", "Centre-Val de Loire", "Bourgogne-Franche-Comté"], tail = ["Autre", "unknown"];
   const order = [...base, ...Object.keys(n).filter((k) => !base.includes(k) && !tail.includes(k)).sort(), ...tail];
   const box = $("regions-list");
   box.textContent = "";
@@ -1042,7 +1043,7 @@ async function load() {
     const r = await fetch("/api/feed", { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
-    state.jobs = d.jobs || [];
+    state.jobs = (d.jobs || []).filter((j) => !HIDDEN_PLACES.has(j.place));
     state.run = d.run || {};
     state.generated = d.generated || "";
     showUpdated();
@@ -1142,7 +1143,7 @@ async function refreshData() {
   const r = await fetch("/api/feed", { cache: "no-store" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const d = await r.json();
-  state.jobs = d.jobs || [];
+  state.jobs = (d.jobs || []).filter((j) => !HIDDEN_PLACES.has(j.place));
   state.run = d.run || {};
   state.generated = d.generated || "";
   showUpdated();

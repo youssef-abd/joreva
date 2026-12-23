@@ -82,7 +82,7 @@
   function drawMap(n, box) {
     if (!mapData) return;
     const svg = svgEl("svg", { viewBox: "0 0 " + mapData.w + " " + mapData.h, class: "arrive-map", "aria-hidden": "true", preserveAspectRatio: "xMidYMid meet" });
-    [["o", "land-o"], ["fr", "land"], ["ch", "land-ch"], ["lu", "land-lu"]].forEach(([k, cls]) => svg.append(svgEl("path", { d: mapData.paths[k], class: cls })));
+    [["o", "land-o"], ["fr", "land"]].forEach(([k, cls]) => svg.append(svgEl("path", { d: mapData.paths[k], class: cls })));
     const list = spots(n), boxes = [];  // a name goes below its bubble, else above, else it is left out (the chips still name every region)
     const onCircle = (b, c) => Math.hypot(Math.max(b.x1, Math.min(c.x, b.x2)) - c.x, Math.max(b.y1, Math.min(c.y, b.y2)) - c.y) < c.r + 4;  // nearest point of the box is inside the bubble
     const hits = (b) => boxes.some((o) => b.x1 < o.x2 && b.x2 > o.x1 && b.y1 < o.y2 && b.y2 > o.y1) || list.some((c) => onCircle(b, c));
@@ -198,7 +198,7 @@
     setMore();
     const go = el("button", "arrive-go"); go.type = "button";
     go.addEventListener("click", () => choose(picked));
-    const all = el("button", "arrive-all", "Voir les " + total + " stages, partout en France et en Suisse"); all.type = "button";
+    const all = el("button", "arrive-all", "Voir les " + total + " stages, partout en France"); all.type = "button";
     all.addEventListener("click", () => choose(null));
     top.append(proof, strip, whereToggle, wherePanel);
     const swipe = el("p", "arrive-swipe", "Ou glisse pour voir toutes les régions →");  // phone only: the chips are one sideways row there
