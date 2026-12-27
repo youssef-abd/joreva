@@ -53,10 +53,39 @@ export async function onRequestGet({ request, env }) {
     feed: null,
     errors_7: (await one("SELECT COUNT(*) AS n FROM errors WHERE day >= ?", since7)).n || 0,
     errors_recent: await all("SELECT source, path, message, created_at FROM errors ORDER BY created_at DESC LIMIT 10"),
+    funnel_today: await funnel(all, one, today, today),
+    funnel_7: await funnel(all, one, since7, today),
+    regions: await regions(env),
   };
   try {
     const f = await fetch(env.FEED_URL);
     if (f.ok) { const d = await f.json(); body.feed = { generated: d.generated || "", roles: (d.jobs || []).length }; }
   } catch (e) { /* shown as unknown */ }
   return json(body);
+}
+
+// Anon visit -> arrive -> region picked -> signup -> applied, counted from events and marks, for one day range.
+async function funnel(all, one, since, until) {
+  const untilMs = Date.parse(until + "T23:59:59Z");
+  const anon = async (name) => (await one("SELECT COUNT(*) AS n FROM events WHERE user_id IS NULL AND name = ? AND day >= ? AND day <= ?", name, since, until)).n || 0;
+  const visits = await anon("a_visit"), arrived = await anon("a_arrive"), picked = (await anon("a_pick")) + (await anon("a_all"));
+  const signups = (await one("SELECT COUNT(*) AS n FROM events WHERE name = 'signup' AND day >= ? AND day <= ?", since, until)).n || 0;
+  const applied = (await one("SELECT COUNT(*) AS n FROM marks WHERE s = 'applied' AND t >= ? AND t <= ?", Date.parse(since + "T00:00:00Z"), untilMs)).n || 0;
+  return { visits, arrived, picked, signups, applied };
+}
+
+// How many users kept each region visible (hidden = [] means "toutes les régions"). Small user count for now, so one pass over prefs is cheap.
+const BASE_REGIONS = ["Lyon et Rhone-Alpes", "Grand Est", "Rennes", "Ile-de-France", "Occitanie", "Hauts-de-France", "Pays de la Loire", "Nouvelle-Aquitaine", "Provence-Côte d'Azur", "Clermont-Ferrand", "Bretagne hors Rennes", "Normandie", "Centre-Val de Loire", "Bourgogne-Franche-Comté"];
+async function regions(env) {
+  const rows = (await env.DB.prepare("SELECT json FROM prefs").all()).results;
+  const counts = Object.fromEntries(BASE_REGIONS.map((r) => [r, 0]));
+  let all_regions = 0, total = 0;
+  for (const row of rows) {
+    let p; try { p = JSON.parse(row.json); } catch (e) { continue; }
+    const hidden = Array.isArray(p.hidden) ? p.hidden : [];
+    total++;
+    if (!hidden.length) { all_regions++; continue; }
+    for (const r of BASE_REGIONS) if (!hidden.includes(r)) counts[r]++;
+  }
+  return { total, all_regions, picked: BASE_REGIONS.map((r) => ({ region: r, n: counts[r] })).sort((a, b) => b.n - a.n) };
 }

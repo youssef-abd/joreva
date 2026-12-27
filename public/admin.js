@@ -51,6 +51,17 @@ async function load() {
   const pt = $("people"), utc = (ms) => (ms ? new Date(ms).toISOString().replace("T", " ").slice(0, 16) : "never");  // textContent only: names are user-controlled
   pt.append(Object.assign(el("tr"), { innerHTML: "<th>Name</th><th>Email</th><th>Signed up (UTC)</th><th>Last seen (UTC)</th><th>Days active</th><th>Applied</th><th>Skipped</th>" }));
   (d.people || []).forEach((p) => { const tr = el("tr"); tr.append(el("td", null, p.name || ""), el("td", null, p.email || ""), el("td", null, utc(p.created_at)), el("td", null, utc(p.last_seen)), el("td", null, String(p.days_active || 0)), el("td", null, String(p.applied || 0)), el("td", null, String(p.skipped || 0))); pt.append(tr); });
+  const ft = $("funnel"); ft.append(Object.assign(el("tr"), { innerHTML: "<th>Étape</th><th>Aujourd'hui</th><th>7 jours</th>" }));
+  const FSTEPS = [["visits", "Visite (sans compte)"], ["arrived", "A vu la question région"], ["picked", "A choisi une région"], ["signups", "Inscription"], ["applied", "Clic Postulé"]];
+  FSTEPS.forEach(([k, label]) => {
+    const t = d.funnel_today[k], w = d.funnel_7[k], base7 = d.funnel_7.visits || 1;
+    const tr = el("tr");
+    tr.append(el("td", null, label), el("td", null, String(t)), el("td", null, w + (k !== "visits" ? " (" + Math.round((100 * w) / base7) + "%)" : "")));
+    ft.append(tr);
+  });
+  const rt = $("regions"); rt.append(Object.assign(el("tr"), { innerHTML: "<th>Région choisie</th><th>Utilisateurs</th>" }));
+  rt.append(Object.assign(el("tr"), { innerHTML: "<td>Toutes les régions</td><td>" + d.regions.all_regions + "</td>" }));
+  (d.regions.picked || []).filter((r) => r.n > 0).forEach((r) => { const tr = el("tr"); tr.append(el("td", null, r.region), el("td", null, String(r.n))); rt.append(tr); });
   const tb = $("tbl"); tb.append(Object.assign(el("tr"), { innerHTML: "<th>Day</th><th>Active</th><th>Sign-ups</th>" }));
   const et = $("errs"); et.append(Object.assign(el("tr"), { innerHTML: "<th>When (UTC)</th><th>Where</th><th>What</th>" }));
   (d.errors_recent || []).forEach((x) => { const tr = el("tr"); tr.append(el("td", null, new Date(x.created_at).toISOString().replace("T", " ").slice(0, 16)), el("td", null, x.source + " " + x.path), el("td", null, x.message.split("\n")[0].slice(0, 160))); et.append(tr); });
