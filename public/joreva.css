@@ -7,6 +7,8 @@ dialog.profile h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
 .chip-t { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--control); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 13px; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 120ms; }
 .chip-t:active { transform: scale(.97); }
 .chip-t.on { background: var(--text); color: var(--ground); border-color: var(--text); }
+.chip-t.off { opacity: .5; cursor: not-allowed; }
+.chip-t.off:active { transform: none; }
 .fit.strong { background: var(--hue); color: var(--ground); }
 @media (max-width: 640px) { .chip-t { height: 40px; } }
 

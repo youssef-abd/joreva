@@ -44,19 +44,20 @@ function jorevaSort(rows) {  // "Strong first": inside each day, Strong then Goo
     '<div class="foot"><button class="btn text" type="button" id="pf-clear">Effacer</button><button class="btn" type="button" id="pf-cancel">Annuler</button><button class="btn primary" type="button" id="pf-save">Enregistrer</button></div>';
   document.body.append(dlg);
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  const LEVELS = [["intern", "Stage"], ["junior", "Premier emploi (CDI)"], ["both", "Les deux"]];
+  const LEVELS = [["intern", "Stage"], ["junior", "Premier emploi (CDI) — bientôt", true], ["both", "Les deux"]];
   let draft = null;
 
-  function chip(label, on, click) {
-    const b = el("button", "chip-t" + (on ? " on" : ""), label); b.type = "button"; b.setAttribute("aria-pressed", String(on));
-    b.addEventListener("click", click); return b;
+  function chip(label, on, click, disabled) {
+    const b = el("button", "chip-t" + (on ? " on" : "") + (disabled ? " off" : ""), label); b.type = "button"; b.setAttribute("aria-pressed", String(on));
+    if (disabled) b.disabled = true; else b.addEventListener("click", click);
+    return b;
   }
   function draw() {
     const T = $("pf-types"), S = $("pf-skills"), L = $("pf-level");
     T.textContent = ""; S.textContent = ""; L.textContent = "";
     JV_TYPES.forEach((t) => T.append(chip(t, draft.types.includes(t), () => { draft.types = draft.types.includes(t) ? draft.types.filter((x) => x !== t) : [...draft.types, t]; draw(); })));
     JV_SKILLS.forEach((t) => S.append(chip(t, draft.skills.includes(t), () => { draft.skills = draft.skills.includes(t) ? draft.skills.filter((x) => x !== t) : [...draft.skills, t]; draw(); })));
-    LEVELS.forEach(([v, l]) => L.append(chip(l, draft.level === v, () => { draft.level = v; draw(); })));
+    LEVELS.forEach(([v, l, soon]) => L.append(chip(l, draft.level === v, () => { draft.level = v; draw(); }, soon)));
   }
   function save(profile) {
     state.prefs = { ...state.prefs, profile, t: Date.now() };

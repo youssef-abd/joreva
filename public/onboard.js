@@ -10,7 +10,7 @@
   const STEPS = [
     { sel: ".row:not(.done) a.btn", text: "Ouvrir : direction l'annonce, tu postules là-bas, zéro détour." },
     { sel: ".row:not(.done) button.btn:not(.text)", text: "Une fois postulé, coche Postulé ici. Joreva s'en souvient et ne te la remontre plus." },
-    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste, stack, stage ou premier emploi — pour voir d'un coup d'œil les offres qui te correspondent." },
+    { sel: "#profilebtn", text: "Dis ce que tu cherches : poste et stack, pour voir d'un coup d'œil les offres qui te correspondent." },
     { sel: "#signin", text: "Connecte-toi pour garder tes régions, ton profil et tes candidatures sur tous tes appareils." },
   ];
 
