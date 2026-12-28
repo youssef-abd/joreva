@@ -53,7 +53,10 @@ with sync_playwright() as p:
     pp.goto(BASE + "/"); pp.wait_for_selector(".row", timeout=60000); dismiss_onboarding(pp); pp.wait_for_timeout(800)
     checks.append(("no match labels and a setup prompt before a profile", pp.locator(".row .fit").count() == 0 and pp.locator(".pf-ask").is_visible()))
     pp.locator(".pf-ask button").click(); pp.wait_for_timeout(300)
-    pp.locator("#pf-types .chip-t:text-is('Fullstack')").click(); pp.locator("#pf-skills .chip-t:text-is('Java')").click(); pp.locator("#pf-save").click(); pp.wait_for_timeout(500)
+    # the profile is taken from a role that is on screen now (the live feed changes every day: a fixed "Fullstack + Java" had no Strong match in the open day on 2026-12-28)
+    pick = pp.evaluate("""() => { for (const r of document.querySelectorAll('#list .row')) { const j = state.jobs.find((x) => x.id === r.dataset.id); if (!j) continue;
+      const k = (j.role_type || '').split(' / ').find((t) => JV_TYPES.includes(t)); const s = (j.tech || []).find((t) => JV_SKILLS.includes(t)); if (k && s) return [k, s]; } return ['Fullstack', 'Java']; }""")
+    pp.locator(f"#pf-types .chip-t:text-is('{pick[0]}')").click(); pp.locator(f"#pf-skills .chip-t:text-is('{pick[1]}')").click(); pp.locator("#pf-save").click(); pp.wait_for_timeout(500)
     n_strong, n_any = pp.locator(".row .fit.strong").count(), pp.locator(".row .fit").count()
     checks.append(("after the profile, Strong and Good labels appear and the prompt goes", n_strong > 0 and n_any >= n_strong and not pp.locator(".pf-ask").is_visible()))
     pp.select_option("#fit", "strong"); pp.wait_for_timeout(300)
