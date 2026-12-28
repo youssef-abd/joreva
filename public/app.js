@@ -793,12 +793,12 @@ function render() {
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
   document.querySelector(".filters").classList.toggle("pipe-only", state.tab === "pipeline" || state.tab === "saved" || state.tab === "sources");
   const hid = new Set(state.prefs.hidden);
-  const all = state.jobs.filter((j) => statusOf(j.id, j.alias) === "new" && !j.closed && !isCopy(j) && !hid.has(j.place || "unknown"));
+  const all = state.jobs.filter((j) => statusOf(j.id, j.alias) === "new" && !j.closed && !isCopy(j) && jvVisible(j) && !hid.has(j.place || "unknown"));
   const core = all.filter((j) => (j.good || []).some((g) => CORE.test(g))).length;
   $("finding").textContent = all.length ? all.length + " à examiner, " + (core ? core + " mentionne" + (core === 1 ? "" : "nt") + " Java, Spring ou Kafka." : "aucune ne mentionne Java, Spring ou Kafka.") : "Rien à examiner. La prochaine mise à jour ajoutera des offres.";
-  const nClosed = state.jobs.filter((j) => j.closed && statusOf(j.id, j.alias) === "new" && !hid.has(j.place || "unknown")).length;
+  const nClosed = state.jobs.filter((j) => j.closed && jvVisible(j) && statusOf(j.id, j.alias) === "new" && !hid.has(j.place || "unknown")).length;
   if (state.tab === "new" && nClosed) $("finding").textContent += " " + nClosed + (nClosed === 1 ? " offre fermée est masquée." : " offres fermées sont masquées.");
-  const nCopy = state.jobs.filter((j) => isCopy(j) && !j.closed && !hid.has(j.place || "unknown")).length;
+  const nCopy = state.jobs.filter((j) => isCopy(j) && !j.closed && jvVisible(j) && !hid.has(j.place || "unknown")).length;
   if (state.tab === "new" && nCopy) $("finding").textContent += " " + nCopy + (nCopy === 1 ? " doublon d'une offre déjà répondue est masqué." : " doublons d'offres déjà répondues sont masqués.");
   const r = state.run, nf = all.filter((j) => state.fresh.has(j.id)).length;
   state.runNf = nf;

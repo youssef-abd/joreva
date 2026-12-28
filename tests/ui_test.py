@@ -66,6 +66,14 @@ with sync_playwright() as p:
     checks.append(("Strong first sorts the day: Strong, then Good, then the rest", order == sorted(order, reverse=True) and pp.locator("#list .row").count() > rows))
     pp.reload(); pp.wait_for_selector(".row", timeout=60000); pp.wait_for_timeout(800)
     checks.append(("the profile survives a reload (signed out, in this browser)", pp.locator(".row .fit.strong").count() > 0))
+    vis = pp.evaluate("""() => {
+      const sc = {fit: "supply_chain", role_type: "Supply chain"}, sw = {fit: "medium", role_type: "Backend"};
+      const withTypes = (types) => { state.prefs = {...state.prefs, profile: {types, skills: [], level: "intern"}}; state.rtype = new Set(); return [jvVisible(sc), jvVisible(sw)]; };
+      const out = {soft: withTypes(["Backend"]), none: withTypes([]), only: withTypes(["Supply chain"]), both: withTypes(["Backend", "Supply chain"])};
+      state.prefs = {...state.prefs, profile: {types: ["Backend"], skills: [], level: "intern"}}; state.rtype = new Set(["Supply chain"]); out.filter = jvVisible(sc);
+      return out; }""")
+    checks.append(("supply chain is opt-in: hidden unless chosen, and a supply-chain-only profile hides the software rows",
+                   vis["soft"] == [False, True] and vis["none"] == [False, True] and vis["only"] == [True, False] and vis["both"] == [True, True] and vis["filter"] is True))
     aerr += perr
     tctx = b.new_context(viewport={"width": 1280, "height": 900}); tctx.add_init_script("localStorage.setItem('jd-arrived', '1')"); tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda x: terr.append(str(x)))

@@ -2,7 +2,7 @@
 // Joreva profile and matching (phase 4). A 30-second profile (kinds of role, stack, internship or junior job) is kept in the
 // region preferences (state.prefs.profile): in this browser, and in the account when signed in (synced by app.js like the regions).
 // Matching runs in the browser: "Strong" = a kind you chose AND a skill you have; "Good" = one of the two. No profile = no label.
-const JV_TYPES = ["Backend", "Fullstack", "Frontend", "Mobile", "Software", "Data engineering", "Data analytics", "AI", "DevOps & cloud", "Embedded", "Test & QA", "Security", "Consulting", "Business apps", "Game & 3D"];
+const JV_TYPES = ["Backend", "Fullstack", "Frontend", "Mobile", "Software", "Data engineering", "Data analytics", "AI", "DevOps & cloud", "Embedded", "Test & QA", "Security", "Consulting", "Business apps", "Game & 3D", "Supply chain"];
 const JV_SKILLS = ["Java", "Spring", "Kafka", "Python", "C#/.NET", "PHP", "TypeScript", "React", "Angular", "Vue", "C++", "Kotlin", "Go", "Rust", "Ruby", "SQL", "Docker", "Kubernetes",
   "AWS", "Azure", "GCP", "Terraform", "Spark", "Power BI", "Tableau", "LLM", "PyTorch", "SAP", "VBA", "Android", "Swift", "Matlab", "Linux"];
 const jvProfile = () => (state.prefs && state.prefs.profile) || null;
@@ -19,7 +19,15 @@ function jorevaScore(j) {  // 2 strong, 1 good, 0 none
 }
 function jorevaFit(j) { const s = jorevaScore(j); return s === 2 ? "Forte" : s === 1 ? "Bonne" : ""; }  // "Forte"/"Bonne": the displayed French word IS the CSS-class trigger too (see port_joreva.py)
 function jorevaMine(t) { const p = jvProfile(); return !!(p && p.skills && p.skills.includes(t)); }  // which of a role's chips belong to THIS user's own stack, replacing the desk's hardcoded Java/Spring highlight
+// Supply chain is OPT-IN (2026-12-28): its rows (fit "supply_chain", role type "Supply chain") show only to someone who chose that type in the profile
+// (or ticked it in the Type filter); a user whose ONLY chosen type is Supply chain sees only those rows, never the software ones.
+function jvVisible(j) {
+  const types = (jvProfile() || {}).types || [];
+  if (j.fit === "supply_chain") return types.includes("Supply chain") || state.rtype.has("Supply chain");
+  return !(types.length && types.every((t) => t === "Supply chain"));
+}
 function jorevaShow(j) {  // replaces the desk's Fort / Moyen filter
+  if (!jvVisible(j)) return false;
   const p = jvProfile(), level = (p && p.level) || "intern";
   if (level === "intern" && jvJunior(j)) return false;
   if (level === "junior" && !jvJunior(j)) return false;
