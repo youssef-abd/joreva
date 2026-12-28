@@ -21,7 +21,11 @@
     if (sent++ >= 5) return;
     try { nativeFetch.call(window, "/api/err", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ message: String(message).slice(0, 500), where: String(where || location.pathname).slice(0, 120) }) }).catch(() => {}); } catch (e) { /* never break the page */ }
   };
-  addEventListener("error", (e) => send((e.error && e.error.stack) || e.message, location.pathname + " " + (e.filename || "").split("/").pop() + ":" + e.lineno));
+  const THIRD_PARTY = /^(chrome|moz)-extension:\/\/|accounts\.google\.com/;  // not our code, not actionable, just clutters the log
+  addEventListener("error", (e) => {
+    if (THIRD_PARTY.test(e.filename || "")) return;
+    send((e.error && e.error.stack) || e.message, location.pathname + " " + (e.filename || "").split("/").pop() + ":" + e.lineno);
+  });
   addEventListener("unhandledrejection", (e) => {
     const url = e.reason && typeof e.reason === "object" ? failed.get(e.reason) : "";
     send((url ? "[" + url + "] " : "") + ((e.reason && (e.reason.stack || e.reason.message)) || String(e.reason)), location.pathname + " (promise)");
