@@ -42,7 +42,7 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const PORTAL_LOGO = { linkedin: 1, indeed: 1, hellowork: 1, wttj: 1, jobteaser: 1, quirecrute: 1, freehire: 1, polytech: 1, jooble: 1, moovijob: 1, jobup: 1, swissdevjobs: 1 };
+const PORTAL_LOGO = { linkedin: 1, indeed: 1, hellowork: 1, wttj: 1, jobteaser: 1, quirecrute: 1, freehire: 1, polytech: 1, jooble: 1, moovijob: 1, jobup: 1, swissdevjobs: 1, freework: 1, taleez: 1 };
 function portalLogo(j) {
   const initial = (j.company || j.portal || "?").trim().slice(0, 1).toUpperCase();
   if (!PORTAL_LOGO[j.portal]) return el("span", "who-logo fallback", initial);
