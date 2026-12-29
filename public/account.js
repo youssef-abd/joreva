@@ -15,6 +15,7 @@
     '<div class="acc-who"><div class="acc-avatar" id="accavatar"></div><div><div class="acc-name" id="accname"></div><div class="acc-email muted" id="accemail"></div></div></div>' +
     '<div class="acc-actions">' +
     '<button class="acc-row" type="button" id="accprofile"><span>Modifier le profil</span><span class="acc-chev">›</span></button>' +
+    '<label class="acc-row acc-alert" id="accalertrow" style="display:none"><span>Un e-mail chaque lundi avec les nouveaux stages de mes régions<small class="muted" id="accalertnote"></small></span><input type="checkbox" id="accalert" aria-label="Recevoir le mail du lundi"></label>' +
     '<a class="acc-row" id="accexport" href="/api/account/export" download="joreva-my-data.json"><span>Télécharger mes données</span><span class="acc-chev">›</span></a>' +
     '<button class="acc-row" type="button" id="accout"><span>Se déconnecter</span><span class="acc-chev">›</span></button>' +
     '</div>' +
@@ -76,7 +77,26 @@
     $("accavatar").textContent = ((me.name || me.email || "?")[0] || "?").toUpperCase();
     $("accconfirm").value = ""; $("accdelete").disabled = true; $("accdelmsg").textContent = ""; $("accdel").open = false;
     accDlg.showModal();
+    loadAlert();
   }
+  async function loadAlert() {  // the switch shows the saved state; a failed read leaves it off and disabled
+    const box = $("accalert"); box.disabled = true; $("accalertnote").textContent = "";
+    try {
+      if (new URLSearchParams(location.search).get("alerts") === "1") localStorage.setItem("jd-alerts", "1");  // owner preview while the switch is closed to everybody
+      const open = localStorage.getItem("jd-alerts") === "1" || (await (await fetch("/api/config")).json()).alerts === true;
+      $("accalertrow").style.display = open ? "" : "none";
+      if (!open) return;
+      const r = await fetch("/api/alerts"); if (!r.ok) throw 0; box.checked = (await r.json()).on; box.disabled = false; } catch (e) { box.checked = false; }
+  }
+  $("accalert").addEventListener("change", async (e) => {
+    const box = e.target, want = box.checked; box.disabled = true;
+    try {
+      const r = await fetch("/api/alerts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ on: want }) });
+      if (!r.ok) throw 0;
+      $("accalertnote").textContent = want ? "Premier e-mail lundi, à " + (me.email || "ton adresse") + ". Rien n'est envoyé s'il n'y a rien de nouveau." : "";
+    } catch (e2) { box.checked = !want; $("accalertnote").textContent = "Ça n'a pas marché. Réessaie dans un instant."; }
+    box.disabled = false;
+  });
   $("accprofile").addEventListener("click", () => { accDlg.close(); window.jorevaOpenProfile && window.jorevaOpenProfile(); });
   $("accconfirm").addEventListener("input", (e) => { $("accdelete").disabled = e.target.value.trim() !== "DELETE"; });
   $("accdelete").addEventListener("click", async () => {

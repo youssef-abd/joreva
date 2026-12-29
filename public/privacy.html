@@ -27,6 +27,7 @@ Contact : <a class="contact" href="mailto:joreva.app@gmail.com">joreva.app@gmail
 <ul>
 <li><strong>Depuis Google :</strong> l'identifiant de ton compte Google, ton adresse email et ton nom. Rien d'autre : Joreva ne voit jamais ton mot de passe, tes contacts ou tes emails.</li>
 <li><strong>Ce que tu fais sur Joreva :</strong> les offres que tu marques Postulé ou Ignorer (l'identifiant de l'offre, l'heure, et son entreprise, son titre et son lieu, pour reconnaître une copie de la même offre ailleurs) et les régions que tu choisis d'afficher.</li>
+<li><strong>L'e-mail du lundi, si tu l'actives :</strong> un jeton aléatoire (pour le lien de désabonnement) et la date du dernier envoi. Il est désactivé par défaut. Chaque lundi, un script lit tes régions et ton profil, choisit jusqu'à 10 nouvelles offres et t'envoie un e-mail depuis la boîte Gmail de contact, à l'adresse de ton compte Google. Tu te désabonnes d'un clic dans l'e-mail, ou dans <em>Compte</em>. Rien n'est envoyé quand il n'y a rien de nouveau.</li>
 <li><strong>Un journal d'utilisation :</strong> une ligne quand tu t'inscris, te connectes ou marques une offre (ce qui s'est passé et la date), pour savoir si Joreva est utilisé et combien de personnes reviennent.</li>
 <li><strong>Un rapport d'erreurs :</strong> quand quelque chose ne fonctionne pas, ce qui a cassé et où (pas de nom, d'email ni de compte), gardé 30 jours.</li>
 <li><strong>Un cookie :</strong> un cookie de session signé qui te garde connecté pendant 30 jours. Il est strictement nécessaire, donc aucun bandeau de consentement n'est requis. Pas de cookies publicitaires ou de suivi, pas de script d'analyse.</li>
@@ -44,7 +45,8 @@ Contact : <a class="contact" href="mailto:joreva.app@gmail.com">joreva.app@gmail
 <h2>Où c'est stocké</h2>
 <ul>
 <li><strong>Cloudflare</strong> héberge le site et la base de données (région de la base : Europe de l'Ouest).</li>
-<li><strong>Google</strong> fournit la connexion.</li>
+<li><strong>Google</strong> fournit la connexion, et sa messagerie Gmail envoie l'e-mail du lundi si tu l'actives.</li>
+<li><strong>GitHub</strong> exécute chaque lundi le script d'envoi (il ne garde pas ton adresse au-delà de l'exécution).</li>
 </ul>
 <p>Les deux sont des entreprises américaines. Les transferts hors UE s'appuient sur le cadre UE-US Data Privacy Framework et les clauses contractuelles types de la Commission européenne.</p>
 

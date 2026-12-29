@@ -12,8 +12,10 @@ BASE = "http://127.0.0.1:8799"  # not localhost: Python tries IPv6 first and eac
 checks = []
 
 
-def call(path, method="GET", body=None, cookie=None, origin=BASE):
+def call(path, method="GET", body=None, cookie=None, origin=BASE, bearer=None, raw=False):
     h = {"content-type": "application/json"}
+    if bearer:
+        h["authorization"] = "Bearer " + bearer
     if origin:
         h["origin"] = origin
     if cookie:
@@ -23,9 +25,9 @@ def call(path, method="GET", body=None, cookie=None, origin=BASE):
         r = urllib.request.urlopen(req, timeout=20)
     except urllib.error.HTTPError as e:
         r = e
-    raw = r.read().decode() or "{}"
+    txt = r.read().decode() or "{}"
     sc = r.headers.get("set-cookie") or ""
-    return r.status, json.loads(raw), sc.split(";")[0] if sc else None
+    return r.status, (txt if raw else json.loads(txt)), sc.split(";")[0] if sc else None
 
 
 RUN = __import__("time").strftime("%H%M%S")  # fresh accounts every run (the local database keeps old ones); "boss" stays fixed: it is the local admin
@@ -63,6 +65,33 @@ prof = {"types": ["Backend"], "skills": ["Java"], "level": "intern"}
 checks.append(("a profile is saved with the regions", call("/api/marks", "POST", {"prefs": {"hidden": [], "seen": [], "t": 20, "profile": prof}}, cookie=a)[0] == 200
                and call("/api/marks", cookie=a)[1]["prefs"].get("profile") == prof))
 checks.append(("a bad profile is refused", call("/api/marks", "POST", {"prefs": {"hidden": [], "t": 30, "profile": {"types": "x", "skills": [], "level": "boss"}}}, cookie=a)[0] == 400))
+# weekly e-mail alert: the switch, the workflow's endpoints (token only), the unsubscribe link
+AT = __import__("os").environ.get("ALERT_TOKEN", "ci-alert-token-0123456789abcdef")
+checks.append(("alert switch needs a sign-in", call("/api/alerts")[0] == 401))
+checks.append(("alert switch starts off", call("/api/alerts", cookie=a)[1] == {"on": False}))
+checks.append(("a cross-site alert switch is refused", call("/api/alerts", "POST", {"on": True}, cookie=a, origin="https://evil.example")[0] == 403))
+checks.append(("a bad alert switch body is refused", call("/api/alerts", "POST", {"on": "yes"}, cookie=a)[0] == 400))
+checks.append(("A turns the alert on", call("/api/alerts", "POST", {"on": True}, cookie=a)[1] == {"on": True} and call("/api/alerts", cookie=a)[1] == {"on": True}))
+checks.append(("B's switch is not A's", call("/api/alerts", cookie=b)[1] == {"on": False}))
+checks.append(("due is refused with no token", call("/api/alerts/due")[0] == 403))
+checks.append(("due is refused with a wrong token", call("/api/alerts/due", bearer="x" * 30)[0] == 403))
+checks.append(("a signed-in user's cookie does not open due", call("/api/alerts/due", cookie=a)[0] == 403))
+st, due, _ = call("/api/alerts/due", bearer=AT)
+subs = {s_["uid"]: s_ for s_ in due.get("subscribers", [])}
+checks.append(("due answers the workflow, and never lists B (not subscribed)", st == 200 and isinstance(due.get("subscribers"), list) and bid not in subs))
+if aid in subs:
+    s_ = subs[aid]
+    checks.append(("due gives A at most 10 roles with no more than the needed fields", 0 < len(s_["roles"]) <= 10 and s_["total"] >= len(s_["roles"])
+                   and set(s_["roles"][0]) <= {"id", "title", "company", "place", "fit", "tech"} and len(s_["token"]) == 48))
+    st, page, _ = call("/api/unsub?t=" + s_["token"], raw=True)
+    checks.append(("the unsubscribe link asks first (a GET alone changes nothing)", st == 200 and "Me désabonner" in page and call("/api/alerts", cookie=a)[1]["on"] is True))
+    checks.append(("unsubscribing works with no sign-in (one click from the mail)", call("/api/unsub?t=" + s_["token"], "POST", origin=None, raw=True)[0] == 200 and call("/api/alerts", cookie=a)[1]["on"] is False))
+    call("/api/alerts", "POST", {"on": True}, cookie=a)
+checks.append(("an invalid unsubscribe token is refused", "invalide" in call("/api/unsub?t=zz", raw=True)[1]))
+checks.append(("sent is refused with no token", call("/api/alerts/sent", "POST", {"uids": [aid]})[0] == 403))
+checks.append(("sent marks A as mailed, so next time there is nothing new", call("/api/alerts/sent", "POST", {"uids": [aid]}, bearer=AT)[0] == 200
+               and aid not in {s_["uid"] for s_ in call("/api/alerts/due", bearer=AT)[1].get("subscribers", [])}))
+checks.append(("sent refuses a bad list", call("/api/alerts/sent", "POST", {"uids": "all"}, bearer=AT)[0] == 400))
 call("/api/marks", "POST", {"id": "0123456789", "s": "new", "t": 4000}, cookie=a)
 checks.append(("A can remove their own mark", "0123456789" not in call("/api/marks", cookie=a)[1]["marks"]))
 c, cid = login("carol", "Carol")

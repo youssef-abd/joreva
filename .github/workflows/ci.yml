@@ -27,12 +27,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Alert rules
+        run: node tests/alerts_test.mjs
       - name: Page scripts parse
         run: for f in public/*.js; do node --check "$f"; done
       - name: Local database
         run: npx --yes wrangler@3 d1 migrations apply stage_desk --local
       - name: Local settings (test-only values)
-        run: printf 'SESSION_SECRET=ci-%s-%s\nALLOW_TEST_LOGIN=1\nADMIN_SUBS=test:boss\nFEED_URL=https://joreva.pages.dev/api/feed\n' "$GITHUB_RUN_ID" "$RANDOM" > .dev.vars
+        run: printf 'SESSION_SECRET=ci-%s-%s\nALLOW_TEST_LOGIN=1\nADMIN_SUBS=test:boss\nALERT_TOKEN=ci-alert-token-0123456789abcdef\nFEED_URL=https://joreva.pages.dev/api/feed\n' "$GITHUB_RUN_ID" "$RANDOM" > .dev.vars
       - name: Start Joreva locally
         run: |
           nohup npx --yes wrangler@3 pages dev public --port 8799 > pagesdev.log 2>&1 &

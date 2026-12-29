@@ -15,6 +15,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM marks WHERE user_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM prefs WHERE user_id = ?").bind(uid),
+    env.DB.prepare("DELETE FROM alerts WHERE user_id = ?").bind(uid),
     env.DB.prepare("UPDATE events SET user_id = NULL WHERE user_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(uid),
   ]);

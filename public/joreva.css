@@ -19,6 +19,9 @@ dialog.onboard, dialog.profile, #acct, #acctDlg { max-width: 560px; }
 .acc-name { font-weight: 600; } .acc-email { font-size: 13px; }
 .acc-actions { border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; margin-bottom: 18px; }
 .acc-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 13px 16px; border: 0; background: var(--surface); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.acc-alert span { display: flex; flex-direction: column; gap: 3px; padding-right: 12px; }
+.acc-alert small { font-size: .8rem; }
+.acc-alert input { width: 20px; height: 20px; flex: none; accent-color: var(--accent, currentColor); }
 .acc-row + .acc-row { border-top: 1px solid var(--rule); }
 .acc-row:hover { background: var(--raised); }
 .acc-chev { color: var(--muted); }

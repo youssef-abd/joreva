@@ -10,3 +10,5 @@ database_id = "fd0771bf-15dd-42dc-9e24-cf82d4f18389"
 [vars]
 # Google sign-in client (public by design; type Web, origin https://joreva.pages.dev, project in Google Auth Platform, Test mode)
 GOOGLE_CLIENT_ID = "700313679315-4k0a7sas3bqajugis26sq38ogjkrj2la.apps.googleusercontent.com"
+# The weekly e-mail switch in the account dialog is shown to everybody only when this is "1". While "0" only the owner sees it (open /?alerts=1 once).
+ALERTS_OPEN = "0"

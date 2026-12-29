@@ -1,0 +1,39 @@
+name: alerts
+
+# Every Monday 07:00 UTC (08:00 / 09:00 in Paris): mail each subscriber the new roles in their regions. Runs here, in the public
+# repository, so it uses free minutes. The script never prints an address, so the public logs stay clean.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build every mail but send nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send the weekly e-mails
+        env:
+          ALERT_TOKEN: ${{ secrets.ALERT_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_ONLY: ${{ secrets.ALERT_ONLY }}   # while set, only this address is mailed (test mode); remove it AND set the variable ALERT_ALL=1 to open it to everyone
+          ALERT_ALL: ${{ vars.ALERT_ALL }}         # repo variable; set it to 1 to mail everyone who subscribed
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python scripts/send_alerts.py
