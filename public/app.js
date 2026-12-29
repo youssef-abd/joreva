@@ -43,10 +43,13 @@ const el = (tag, cls, text) => {
   return n;
 };
 const PORTAL_LOGO = { linkedin: 1, indeed: 1, hellowork: 1, wttj: 1, jobteaser: 1, quirecrute: 1, freehire: 1, polytech: 1, jooble: 1, moovijob: 1, jobup: 1, swissdevjobs: 1, freework: 1, taleez: 1 };
-const COMPANY_LOGO = { "Ciril GROUP": "ciril", Roederer: "roederer", "DCS Group": "dcs", APRIL: "april", Cegedim: "cegedim", STMicroelectronics: "stmicroelectronics", Qualcomm: "qualcomm" };  // company-board rows: the employer's own favicon (COMCYBER has none of its own, keeps its initial)
+// Company-board rows (portal "company-boards") show the employer's own favicon, file = icons/companies/<companySlug>.png; no file = company initial.
+// The list is generated from the folder by ai-job-search/scripts/fetch_company_logos.py (COMCYBER and Devoteam have none).
+const COMPANY_LOGO = new Set("accenturesuisse adnovum aelertechnologies alohi alten altersolutionsactdigital april artefact assystem atos aubay audemarspiguet aveniq banquedeluxembourg bcf bcfbanquecantonaledefribourg bcv bdbectondickinsoneysins bergerlevrault betomorrow braccomedicaltechnologies caceis caindosuezwealthmanagement capco capgemini capgeminiengineering capgeminiinvent capgeminisogetiengineeringinvent cegedim cern cirilgroup consulteer creditagricolecib creditagricoletechnologiesetservices dcsgroup dedalusfrance distalmotion doctolib ekimetrics engie evooqsa ferringpharmaceuticals finastra finologee flyability flybotix fnzgroup forvismazars galderma gmelius gunvor hughopitauxuniversitairesdegeneve icrc indy intersystems ippontechnologies iqvia itecor itu juliusbaer kenora keyrock labeyriefinefoods logitech lombardodier lumapps medtronic mirabaudgroup murexsas neosoft neuralconcept nexton objectway octotechnology opengroup orangebusiness payconiq pigment pix4d postluxembourg proctergamblegeneva proton qualcomm richemont roederer rolandberger sfeir siapartners sicpa siegfried skeepers smileopensourcesolutions softwaymedical sogeti sonarsource sophiagenetics soprasteria spartacommodities specitec sqli stmicroelectronics swissborg swisscom swissquote swordgroup swordservicessuisse synechron talan temenos teoxane thales theodo trafigura unit8 valtech veepeeveepeetech veevasystems visium vitol worldline zenika zurichinsurance".split(" "));
+const companySlug = (n) => (n || "").normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 function portalLogo(j) {
   const initial = (j.company || j.portal || "?").trim().slice(0, 1).toUpperCase();
-  const own = j.portal === "company-boards" ? COMPANY_LOGO[j.company] : "";
+  const own = j.portal === "company-boards" && COMPANY_LOGO.has(companySlug(j.company)) ? companySlug(j.company) : "";
   if (!PORTAL_LOGO[j.portal] && !own) return el("span", "who-logo fallback", initial);
   const img = document.createElement("img");
   img.className = "who-logo";
