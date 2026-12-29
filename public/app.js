@@ -43,16 +43,18 @@ const el = (tag, cls, text) => {
   return n;
 };
 const PORTAL_LOGO = { linkedin: 1, indeed: 1, hellowork: 1, wttj: 1, jobteaser: 1, quirecrute: 1, freehire: 1, polytech: 1, jooble: 1, moovijob: 1, jobup: 1, swissdevjobs: 1, freework: 1, taleez: 1 };
+const COMPANY_LOGO = { "Ciril GROUP": "ciril", Roederer: "roederer", "DCS Group": "dcs", APRIL: "april", Cegedim: "cegedim", STMicroelectronics: "stmicroelectronics", Qualcomm: "qualcomm" };  // company-board rows: the employer's own favicon (COMCYBER has none of its own, keeps its initial)
 function portalLogo(j) {
   const initial = (j.company || j.portal || "?").trim().slice(0, 1).toUpperCase();
-  if (!PORTAL_LOGO[j.portal]) return el("span", "who-logo fallback", initial);
+  const own = j.portal === "company-boards" ? COMPANY_LOGO[j.company] : "";
+  if (!PORTAL_LOGO[j.portal] && !own) return el("span", "who-logo fallback", initial);
   const img = document.createElement("img");
   img.className = "who-logo";
   img.alt = "";
   img.loading = "lazy";
   img.width = 28;
   img.height = 28;
-  img.src = "icons/sources/" + j.portal + ".png";
+  img.src = own ? "icons/companies/" + own + ".png" : "icons/sources/" + j.portal + ".png";
   img.addEventListener("error", () => img.replaceWith(el("span", "who-logo fallback", initial)));
   return img;
 }
