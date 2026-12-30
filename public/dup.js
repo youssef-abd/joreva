@@ -146,7 +146,7 @@
     }
     return out;
   }
-  const flagged = (j) => !!(j.closed || (j.applicants || 0) >= 100 || j.reposted || j.old_post || j.embedded || j.off_profile || j.german);
+  const flagged = (j) => !!(j.closed || (j.applicants || 0) >= 100 || j.reposted || j.old_post || j.portal === "google-jobs" || j.embedded || j.off_profile || j.german);
   const recent = (j, now) => (j.first_seen || "") >= new Date(now - 864e5).toISOString().slice(0, 10);
   globalThis.DeskDup = { find, answered, flagged, recent };
 })();
