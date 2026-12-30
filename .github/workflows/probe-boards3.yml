@@ -21,28 +21,21 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: pip install -q "scrapling[fetchers]" 2>&1 | tail -2 && scrapling install 2>&1 | tail -2
-      - name: Apec, the page's own search call (statuses only)
+      - name: Self-test
+        working-directory: builder
+        run: python -X utf8 scripts/test_apec_search.py 2>&1 | tail -1
+      - name: Apec script (dry run, counts only)
         working-directory: builder
         run: |
-          cat > /tmp/apec_probe.py <<'PY'
-          import json
-          from scrapling.fetchers import StealthySession
-          seen = []
-          def act(page):
-              page.on("response", lambda r: seen.append((r.status, "rechercheOffre" in r.url, "offre/public" in r.url)) if "webservices" in r.url else None)
-              page.wait_for_timeout(15000)
-              hits = [s for s in seen if s[1]]
-              print("app search calls:", len(hits), "statuses:", sorted(set(h[0] for h in hits)))
-              try:
-                  page.mouse.wheel(0, 1500); page.wait_for_timeout(2000)
-                  page.locator("a[href*='/detail-offre/']").first.click(timeout=8000); page.wait_for_timeout(8000)
-                  d = [s for s in seen if s[2]]
-                  print("app offer calls:", len(d), "statuses:", sorted(set(x[0] for x in d)))
-              except Exception as e:
-                  print("no offer click:", type(e).__name__)
-              print("result links on page:", page.locator("a[href*='/detail-offre/']").count())
-          with StealthySession(headless=False, network_idle=False, timeout=90000) as s:
-              r = s.fetch("https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=d%C3%A9veloppeur%20junior", page_action=act)
-              print("page status:", r.status)
-          PY
-          xvfb-run -a python -X utf8 /tmp/apec_probe.py 2>&1 | grep -E "app |page status|result links|no offer" || echo "probe failed"
+          for mode in core junior-a; do
+            echo "=== apec $mode"
+            start=$(date +%s)
+            if [ "$mode" = core ]; then
+              timeout 420 xvfb-run -a python -X utf8 scripts/apec_search.py --wave core --limit 15 --dry-run > /tmp/out.json 2> /tmp/err.txt || echo "exit code $?"
+            else
+              JOB_MODE=junior JOB_PART=a timeout 420 xvfb-run -a python -X utf8 scripts/apec_search.py --limit 10 --dry-run > /tmp/out.json 2> /tmp/err.txt || echo "exit code $?"
+            fi
+            echo "seconds: $(( $(date +%s) - start ))"
+            grep -E "^apec" /tmp/err.txt | cut -c1-220
+            python -c "import json; d=json.load(open('/tmp/out.json')); r=d['results']; print('meta:', d['meta'], '| text 600+:', sum(1 for x in r if len(x.get('description',''))>600), '| dated:', sum(1 for x in r if x.get('date')))" || echo "no JSON"
+          done
