@@ -1,0 +1,48 @@
+name: probe-gj
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q "scrapling[fetchers]" 2>&1 | tail -1
+          scrapling install 2>&1 | tail -1
+      - name: Probe
+        run: |
+          cat > p.py <<'PY'
+          import json
+          from urllib.parse import urlparse, urlencode
+          from scrapling.fetchers import StealthySession
+          out = {}
+          LINKS = """() => [...document.querySelectorAll('a[href]')].map(a => ({h: a.href, t: (a.innerText || a.getAttribute('aria-label') || '').trim().slice(0, 50), c: (a.className || '').toString().slice(0, 40)}))"""
+          def act(page):
+              page.wait_for_timeout(6000)
+              cards = page.query_selector_all('.tNxQIb')
+              out['cards'] = len(cards)
+              res = []
+              for c in cards[:5]:
+                  try:
+                      before = {x['h'] for x in page.evaluate(LINKS)}
+                      c.scroll_into_view_if_needed(); c.click(); page.wait_for_timeout(3000)
+                      new = [x for x in page.evaluate(LINKS) if x['h'] not in before and 'google.' not in urlparse(x['h']).netloc]
+                      res.append([{'host': urlparse(x['h']).netloc, 'text': x['t'], 'cls': x['c']} for x in new][:8])
+                  except Exception as e:
+                      res.append('ERR ' + type(e).__name__)
+              out['res'] = res
+          q = urlencode({'q': 'stage développeur java Lyon', 'udm': '8', 'hl': 'fr', 'gl': 'fr'})
+          with StealthySession(headless=False, real_chrome=True, network_idle=True) as s:
+              s.fetch('https://www.google.com/search?' + q, page_action=act, timeout=90000)
+          print(json.dumps(out, ensure_ascii=False, indent=1))
+          PY
+          xvfb-run -a python p.py 2>&1 | grep -v "INFO: Fetched" | tail -70
