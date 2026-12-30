@@ -1,0 +1,29 @@
+name: probe-sources
+# TEMPORARY (2026-12-30): reachability probe of one site from a runner; prints status codes, titles and sizes only. To be removed after use.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: pip install -q curl_cffi
+      - name: probe talent.io
+        run: |
+          python - <<'PY'
+          import re
+          from curl_cffi import requests as cr
+          urls = ["https://talent.io/", "https://www.talent.io/", "https://talent.io/robots.txt", "https://talent.io/sitemap.xml",
+                  "https://talent.io/fr", "https://talent.io/jobs", "https://talent.io/p/fr-fr/jobs", "https://talent.io/p/en-gb/jobs"]
+          for u in urls:
+              for imp in ("chrome131", None):
+                  try:
+                      r = cr.get(u, impersonate=imp, timeout=25) if imp else cr.get(u, timeout=25)
+                      t = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S)
+                      print(u, imp, r.status_code, len(r.text), "title:", (t.group(1).strip()[:70] if t else "-"), "| JobPosting:", r.text.count("JobPosting"), flush=True)
+                      if "robots" in u or "sitemap" in u: print(r.text[:500].replace("\n", " | "), flush=True)
+                      break
+                  except Exception as e:
+                      print(u, imp, "ERR", type(e).__name__, str(e)[:80], flush=True)
+          PY
