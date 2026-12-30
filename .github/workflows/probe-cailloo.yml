@@ -1,0 +1,46 @@
+name: probe-cailloo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: youssef-abd/ai-job-search
+          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
+          path: builder
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q "scrapling[fetchers]" 2>&1 | tail -2
+      - name: Self-tests
+        working-directory: builder
+        run: |
+          for t in cailloo; do python -X utf8 scripts/test_${t}_search.py 2>&1 | tail -1; done
+      - name: Scripts (dry run, counts only)
+        working-directory: builder
+        run: |
+          for s in cailloo; do
+            echo "=== $s"
+            start=$(date +%s)
+            timeout 400 python -X utf8 scripts/${s}_search.py --dry-run --limit 20 > /tmp/$s.json 2> /tmp/$s.err || echo "exit code $?"
+            echo "seconds: $(( $(date +%s) - start ))"
+            grep -v "INFO: Fetched" /tmp/$s.err | cut -c1-160 | tail -8
+            python - "$s" <<'PY'
+          import json, sys
+          try:
+              d = json.load(open(f"/tmp/{sys.argv[1]}.json", encoding="utf-8"))
+              print("meta:", d["meta"], "| results:", len(d["results"]), "| with description 300+:", sum(1 for r in d["results"] if len(r.get("description", "")) > 300), "| dated:", sum(1 for r in d["results"] if r.get("date")))
+          except Exception as e:
+              print("no JSON:", type(e).__name__)
+          PY
+            echo "fetch statuses:"; grep -o "Fetched ([0-9]*)" /tmp/$s.err | sort | uniq -c
+          done
