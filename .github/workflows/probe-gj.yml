@@ -27,8 +27,14 @@ jobs:
           out = {}
           LINKS = """() => [...document.querySelectorAll('a[href]')].map(a => ({h: a.href, t: (a.innerText || a.getAttribute('aria-label') || '').trim().slice(0, 50), c: (a.className || '').toString().slice(0, 40)}))"""
           def act(page):
-              page.wait_for_timeout(6000)
-              cards = page.query_selector_all('.tNxQIb')
+              cards = []
+              for _ in range(8):
+                  page.wait_for_timeout(4000)
+                  cards = page.query_selector_all('.tNxQIb')
+                  if cards:
+                      break
+              out['url'] = page.url.split('?')[0]
+              out['body'] = page.evaluate("() => document.body.innerText.slice(0, 120)")
               out['cards'] = len(cards)
               res = []
               for c in cards[:5]:
