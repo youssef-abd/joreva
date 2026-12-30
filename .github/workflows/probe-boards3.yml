@@ -1,0 +1,54 @@
+name: probe-boards3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: youssef-abd/ai-job-search
+          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
+          path: builder
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q "scrapling[fetchers]" 2>&1 | tail -2 && scrapling install 2>&1 | tail -2
+      - name: Self-tests
+        working-directory: builder
+        run: |
+          for t in lesjeudis apec efc; do python -X utf8 scripts/test_${t}_search.py 2>&1 | tail -1; done
+      - name: Scripts (dry run, counts only)
+        working-directory: builder
+        run: |
+          run() {
+            name=$1; shift
+            echo "=== $name"
+            start=$(date +%s)
+            timeout 420 "$@" --dry-run > /tmp/out.json 2> /tmp/err.txt || echo "exit code $?"
+            echo "seconds: $(( $(date +%s) - start ))"
+            grep -v "INFO: Fetched" /tmp/err.txt | grep -E "lesjeudis|apec|efc|kept|STOPPED|failed|budget|Error|error" | cut -c1-200 | tail -6
+            python - <<'PY'
+          import json
+          try:
+              d = json.load(open("/tmp/out.json", encoding="utf-8"))
+              r = d["results"]
+              print("meta:", d["meta"], "| results:", len(r), "| text 600+:", sum(1 for x in r if len(x.get("description", "")) > 600), "| dated:", sum(1 for x in r if x.get("date")))
+          except Exception as e:
+              print("no JSON:", type(e).__name__)
+          PY
+            echo "fetch statuses:"; grep -o "Fetched ([0-9]*)" /tmp/err.txt | sort | uniq -c
+          }
+          run lesjeudis-intern python -X utf8 scripts/lesjeudis_search.py --limit 20
+          run lesjeudis-junior-a env JOB_MODE=junior JOB_PART=a python -X utf8 scripts/lesjeudis_search.py --limit 15
+          run efc python -X utf8 scripts/efc_search.py
+          run efc-junior-b env JOB_MODE=junior JOB_PART=b python -X utf8 scripts/efc_search.py
+          run apec-core xvfb-run -a python -X utf8 scripts/apec_search.py --wave core --limit 15
+          run apec-junior-a env JOB_MODE=junior JOB_PART=a xvfb-run -a python -X utf8 scripts/apec_search.py --limit 10
