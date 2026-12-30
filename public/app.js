@@ -61,6 +61,7 @@ function portalLogo(j) {
   img.addEventListener("error", () => img.replaceWith(el("span", "who-logo fallback", initial)));
   return img;
 }
+const fixGoogle = (j) => (j.portal === "google-jobs" && /[?&]q(=)?(?=&|$)/.test(j.url || "")) ? j.url.replace(/([?&])q(=)?(?=&|$)/, "$1q=" + encodeURIComponent(((j.title || "") + " " + (j.company || "")).trim())) : j.url;  /* a Google Jobs share link with an empty q opens a bare search page: fill the query so the job shows (2026-12-30) */
 const safeUrl = (u) => {
   try {
     const x = new URL(u);
@@ -400,7 +401,7 @@ function rowFor(j) {
   const twin = !done && !copy && twinOf(j);
   if (twin) who.append(el("span", "m dupnote", "Même texte que " + (twin.status === "new" ? "" : twin.status + " : ") + [twin.row.company || "entreprise inconnue", twin.row.title, twin.row.location].filter(Boolean).join(" · ")));
   const acts = el("div", "acts");
-  const url = safeUrl(j.url);
+  const url = safeUrl(fixGoogle(j));
   if (done) {
     if (url) {
       const a = el("a", "btn", "Ouvrir");
