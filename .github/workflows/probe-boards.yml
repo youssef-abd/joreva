@@ -11,32 +11,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: youssef-abd/ai-job-search
-          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
-          path: builder
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -q "scrapling[fetchers]" 2>&1 | tail -2
-      - name: Self-test
-        working-directory: builder
-        run: python -X utf8 scripts/test_helvejobs_search.py 2>&1 | tail -1
-      - name: Script (dry run, counts only)
-        working-directory: builder
+        run: pip install -q "scrapling[fetchers]" 2>&1 | tail -2 && scrapling install > /dev/null 2>&1; sudo apt-get install -y -q xvfb > /dev/null 2>&1; echo installed
+      - name: Methods (status words only)
         run: |
-          start=$(date +%s)
-          timeout 300 python -X utf8 scripts/helvejobs_search.py --dry-run > /tmp/s.json 2> /tmp/s.err || echo "exit code $?"
-          echo "seconds: $(( $(date +%s) - start ))"
-          grep -E "^(helvejobs:|kept|3 failures|time budget)" /tmp/s.err | cut -c1-160
-          echo "HTTP statuses: $(grep -o 'Fetched ([0-9]*)' /tmp/s.err | sort | uniq -c | tr '\n' ' ')"
-          python - <<'PY'
-          import json
+          cat > /tmp/p.py <<'PY'
+          import re
+          from scrapling.fetchers import Fetcher, StealthyFetcher
+          sm = Fetcher.get("https://helvejobs.com/sitemap-jobs/5.xml", impersonate="chrome").html_content
+          urls = re.findall(r"<loc>([^<]+)</loc>", sm)[:3]
+          u = urls[0]
+          def show(name, p):
+              h = p.html_content if hasattr(p, "html_content") else ""
+              srv = {k.lower(): v for k, v in (p.headers or {}).items()} if hasattr(p, "headers") else {}
+              print(name, p.status, "len", len(h), "jobposting", h.count("JobPosting"), "| server:", srv.get("server", "")[:20], "| vercel-mitigated:", srv.get("x-vercel-mitigated", ""), "| cf:", bool(srv.get("cf-ray")))
+          for name, kw in (("plain chrome", {"impersonate": "chrome"}), ("stealthy headers", {"impersonate": "chrome", "stealthy_headers": True}), ("firefox", {"impersonate": "firefox"})):
+              try: show(name, Fetcher.get(u, **kw))
+              except Exception as e: print(name, "ERR", type(e).__name__)
+          for name, hd in (("rsc", {"RSC": "1", "Accept": "text/x-component"}),):
+              try: show(name, Fetcher.get(u, impersonate="chrome", headers=hd))
+              except Exception as e: print(name, "ERR", type(e).__name__)
+          try: show("english path", Fetcher.get(re.sub(r"/(de|fr|it)/jobs/", "/jobs/", u), impersonate="chrome"))
+          except Exception as e: print("english", "ERR", type(e).__name__)
           try:
-              d = json.load(open("/tmp/s.json", encoding="utf-8")); R = d["results"]
-              print("meta:", d["meta"], "| with description:", sum(1 for r in R if len(r.get("description", "")) > 200), "| with date:", sum(1 for r in R if r.get("date")))
-          except Exception as e:
-              print("no JSON:", type(e).__name__)
+              p = StealthyFetcher.fetch(u, headless=False, network_idle=True, timeout=60000)
+              show("stealth browser", p)
+              p2 = StealthyFetcher.fetch(urls[1], headless=False, network_idle=True, timeout=60000); show("stealth browser 2", p2)
+          except Exception as e: print("stealth", "ERR", type(e).__name__, str(e)[:80])
           PY
+          xvfb-run -a python -X utf8 /tmp/p.py 2>&1 | grep -v "INFO:" | cut -c1-200
