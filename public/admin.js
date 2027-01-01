@@ -68,13 +68,16 @@ async function load() {
   if (d.errors_7) $("errbox").open = true;
   d.days.slice().reverse().forEach((x) => { const tr = el("tr"); tr.append(el("td", null, x.day), el("td", null, String(x.active)), el("td", null, String(x.signups))); tb.append(tr); });
   const AN = ["a_visit", "a_return", "a_arrive", "a_pick", "a_all", "a_open", "a_applied", "a_map"], AL = ["Visits", "Came back", "Saw regions", "Picked region", "Picked all", "Opened offer", "Postulé", "Opened map"];
+  const pct = (ret, vis) => (vis ? Math.round((100 * ret) / vis) + "%" : "—");  // a_return / a_visit: no account needed, per browser (see arrival.js)
   const a7 = Object.fromEntries((d.anon_7 || []).map((x) => [x.name, x.n]));
-  $("anon").append(Object.assign(el("tr"), { innerHTML: AL.map((x) => "<th>" + x + "</th>").join("") }));
-  const ar = el("tr"); AN.forEach((k) => ar.append(el("td", null, String(a7[k] || 0)))); $("anon").append(ar);
-  $("anond").append(Object.assign(el("tr"), { innerHTML: "<th>Day</th>" + AL.map((x) => "<th>" + x + "</th>").join("") }));
+  $("anon").append(Object.assign(el("tr"), { innerHTML: AL.map((x) => "<th>" + x + "</th>").join("") + "<th>Return rate</th>" }));
+  const ar = el("tr"); AN.forEach((k) => ar.append(el("td", null, String(a7[k] || 0)))); ar.append(el("td", null, pct(a7.a_return || 0, a7.a_visit || 0))); $("anon").append(ar);
+  $("anond").append(Object.assign(el("tr"), { innerHTML: "<th>Day</th>" + AL.map((x) => "<th>" + x + "</th>").join("") + "<th>Return rate</th>" }));
   [...new Set((d.anon_days || []).map((x) => x.day))].sort().reverse().forEach((day) => {
     const tr = el("tr"); tr.append(el("td", null, day));
-    AN.forEach((k) => { const x = d.anon_days.find((y) => y.day === day && y.name === k); tr.append(el("td", null, String(x ? x.n : 0))); });
+    const byName = {};
+    AN.forEach((k) => { const x = d.anon_days.find((y) => y.day === day && y.name === k); byName[k] = x ? x.n : 0; tr.append(el("td", null, String(byName[k]))); });
+    tr.append(el("td", null, pct(byName.a_return, byName.a_visit)));
     $("anond").append(tr);
   });
 }
