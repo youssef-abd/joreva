@@ -141,7 +141,7 @@
     // real logos shown right away, no click needed -- the full per-source breakdown stays behind the toggle below, only the strip is always-on.
     const byPortal = {};
     openJobs().forEach((j) => { if (j.portal) byPortal[j.portal] = (byPortal[j.portal] || 0) + 1; });
-    const stripKeys = Object.keys(byPortal).filter((k) => k === "company-boards" || WHERE_LOOK[k]).sort((a, b) => byPortal[b] - byPortal[a]).slice(0, 7);
+    const stripKeys = Object.keys(byPortal).filter((k) => WHERE_LOOK[k]).sort((a, b) => byPortal[b] - byPortal[a]).slice(0, 7);  // career pages left out: no real logo, only a letter (his request 2027-01-01)
     const strip = el("div", "arrive-strip");
     stripKeys.forEach((k) => {
       const logo = k === "company-boards"
@@ -161,7 +161,7 @@
       const cat = el("div", "where-cat"); cat.append(el("h3", null, "Directement chez l'entreprise"));
       const grid = el("div", "where-grid");
       const chip = el("span", "where-chip big");
-      chip.append(portalLogo({ portal: "company-boards", company: "Pages carrière" }), document.createTextNode(COMPANY_PAGES + "+ pages carrière"));
+      chip.append(document.createTextNode(COMPANY_PAGES + "+ pages carrière"));
       grid.append(chip); cat.append(grid); whereInner.append(cat);
     }
     const boards = Object.keys(byPortal).filter((k) => k !== "company-boards" && WHERE_LOOK[k]).sort((a, b) => byPortal[b] - byPortal[a]);
