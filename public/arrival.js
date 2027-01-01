@@ -130,11 +130,11 @@
     // proof, "Gratuit" stated plainly (zero-price effect), not a feature description.
     const brand = el("div", "arrive-brand"); brand.append(document.createTextNode("Joreva"), el("span", "arrive-free", "Gratuit"));
     top.append(brand, el("h1", null, "Arrête de chercher. " + total + " stages t'attendent déjà."),
-      el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour — LinkedIn, Welcome to the Jungle, HelloWork, Indeed, JobTeaser, Stage.fr, LesJeudis et " + COMPANY_PAGES + " pages carrière d'entreprises — et retire les doublons avant que tu les voies."));
+      el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour : LinkedIn, Welcome to the Jungle, HelloWork, Indeed, JobTeaser, Stage.fr, LesJeudis et " + COMPANY_PAGES + " pages carrière d'entreprises. Il retire les doublons avant que tu les voies."));
     const sheet = el("div", "arrive-sheet");
     const proof = el("ul", "arrive-proof");
     const proofItems = [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork, JobTeaser… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement : des heures de tri en moins"]];
-    if (hot) proofItems.push([hot, "stages ont déjà 100+ candidatures — vois les nouvelles avant d'en arriver là"]);  // loss aversion, only shown when genuinely true
+    if (hot) proofItems.push([hot, "stages ont déjà 100+ candidatures : vois les nouvelles avant d'en arriver là"]);  // loss aversion, only shown when genuinely true
     proofItems.forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
 
     // Trust strip (his request 2026-12-20, backed by the CRO skill's "recognizable logos, placed near the benefit claim" rule):
