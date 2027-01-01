@@ -5,8 +5,8 @@
 // row, not a dedicated nav tab, so it stays low real estate and doesn't compete with the job list for attention.
 // Reuses arrival.js's exact where-cat/where-grid/where-chip markup so "where we look" looks the same everywhere.
 (() => {
-  const COMPANY_PAGES = 99;  // keep in sync by hand with arrival.js's COMPANY_PAGES and onboard.js's step text
-  const WHERE_LOOK = { linkedin: "LinkedIn", indeed: "Indeed", hellowork: "HelloWork", wttj: "Welcome to the Jungle", jobteaser: "JobTeaser", quirecrute: "QuiRecrute", freehire: "Freehire", polytech: "Polytech career", jooble: "Jooble", moovijob: "Moovijob", jobup: "Jobup", swissdevjobs: "SwissDevJobs", iagora: "iAgora", talent: "talent.com", monpremierposte: "MonPremierPoste" };
+  const COMPANY_PAGES = 120;  // keep in sync by hand with arrival.js's COMPANY_PAGES and onboard.js's step text
+  const WHERE_LOOK = { linkedin: "LinkedIn", indeed: "Indeed", hellowork: "HelloWork", wttj: "Welcome to the Jungle", jobteaser: "JobTeaser", quirecrute: "QuiRecrute", freehire: "Freehire", polytech: "Polytech career", jooble: "Jooble", moovijob: "Moovijob", jobup: "Jobup", swissdevjobs: "SwissDevJobs", iagora: "iAgora", talent: "talent.com", monpremierposte: "MonPremierPoste", "jobs-ch": "jobs.ch", wejob: "WeJob", nexthink: "Nexthink", freework: "Free-Work", taleez: "Taleez", spaceindividuals: "Space Individuals", meteojob: "Meteojob", nostalents: "Nos Talents Nos Emplois", jobijoba: "Jobijoba", bebee: "bebee", chooseyourboss: "Chooseyourboss", jobroom: "Job-Room", ictcareer: "ictcareer.ch", jobslu: "jobs.lu", darwin: "Darwin Recruitment", azerit: "Azerit Stages", metaintro: "Metaintro", wizbii: "Wizbii", stagefr: "Stage.fr", cailloo: "Cailloo", lesjeudis: "LesJeudis", efc: "eFinancialCareers" };
 
   function build() {
     const portals = new Set(state.jobs.map((j) => j.portal).filter(Boolean)).size;

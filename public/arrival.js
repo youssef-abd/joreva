@@ -11,8 +11,8 @@
   const nameOf = (k) => NAMES[k] || k;
   // "Où on regarde" disclosure under the proof line (his request 2026-12-20): same real logos as the per-role badge (app.js's portalLogo).
   // COMPANY_PAGES: update when .agents/skills/company-boards-search/companies.json's company count changes materially (99 on 2026-12-20).
-  const COMPANY_PAGES = 99;
-  const WHERE_LOOK = { linkedin: "LinkedIn", indeed: "Indeed", hellowork: "HelloWork", wttj: "Welcome to the Jungle", jobteaser: "JobTeaser", quirecrute: "QuiRecrute", freehire: "Freehire", polytech: "Polytech career", jooble: "Jooble", moovijob: "Moovijob", jobup: "Jobup", swissdevjobs: "SwissDevJobs", iagora: "iAgora", talent: "talent.com", monpremierposte: "MonPremierPoste" };
+  const COMPANY_PAGES = 120;
+  const WHERE_LOOK = { linkedin: "LinkedIn", indeed: "Indeed", hellowork: "HelloWork", wttj: "Welcome to the Jungle", jobteaser: "JobTeaser", quirecrute: "QuiRecrute", freehire: "Freehire", polytech: "Polytech career", jooble: "Jooble", moovijob: "Moovijob", jobup: "Jobup", swissdevjobs: "SwissDevJobs", iagora: "iAgora", talent: "talent.com", monpremierposte: "MonPremierPoste", "jobs-ch": "jobs.ch", wejob: "WeJob", nexthink: "Nexthink", freework: "Free-Work", taleez: "Taleez", spaceindividuals: "Space Individuals", meteojob: "Meteojob", nostalents: "Nos Talents Nos Emplois", jobijoba: "Jobijoba", bebee: "bebee", chooseyourboss: "Chooseyourboss", jobroom: "Job-Room", ictcareer: "ictcareer.ch", jobslu: "jobs.lu", darwin: "Darwin Recruitment", azerit: "Azerit Stages", metaintro: "Metaintro", wizbii: "Wizbii", stagefr: "Stage.fr", cailloo: "Cailloo", lesjeudis: "LesJeudis", efc: "eFinancialCareers" };
   let done;
   window.jorevaArrival = new Promise((r) => (done = r));
 
@@ -130,10 +130,10 @@
     // proof, "Gratuit" stated plainly (zero-price effect), not a feature description.
     const brand = el("div", "arrive-brand"); brand.append(document.createTextNode("Joreva"), el("span", "arrive-free", "Gratuit"));
     top.append(brand, el("h1", null, "Arrête de chercher. " + total + " stages t'attendent déjà."),
-      el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour — LinkedIn, Welcome to the Jungle, HelloWork, Indeed et " + COMPANY_PAGES + " pages carrière d'entreprises — et retire les doublons avant que tu les voies."));
+      el("p", "arrive-sub", "Joreva lit " + (portals + COMPANY_PAGES) + " sources chaque jour — LinkedIn, Welcome to the Jungle, HelloWork, Indeed, JobTeaser, Stage.fr, LesJeudis et " + COMPANY_PAGES + " pages carrière d'entreprises — et retire les doublons avant que tu les voies."));
     const sheet = el("div", "arrive-sheet");
     const proof = el("ul", "arrive-proof");
-    const proofItems = [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement : des heures de tri en moins"]];
+    const proofItems = [[total, "stages ouverts en ce moment"], [portals + COMPANY_PAGES, "sources : LinkedIn, Indeed, WTTJ, HelloWork, JobTeaser… et " + COMPANY_PAGES + " pages carrière"], [removed, "doublons et reposts retirés automatiquement : des heures de tri en moins"]];
     if (hot) proofItems.push([hot, "stages ont déjà 100+ candidatures — vois les nouvelles avant d'en arriver là"]);  // loss aversion, only shown when genuinely true
     proofItems.forEach(([v, t]) => { const li = el("li"); li.append(el("b", "num", String(v)), el("span", null, t)); proof.append(li); });
 
