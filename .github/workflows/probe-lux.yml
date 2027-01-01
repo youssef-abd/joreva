@@ -28,7 +28,7 @@ jobs:
       - name: Scripts (dry run, counts only)
         working-directory: builder
         run: |
-          for s in workinlux jobfinder aeom; do
+          for s in aeom; do
             echo "=== $s"
             start=$(date +%s)
             timeout 600 xvfb-run -a python -X utf8 scripts/${s}_search.py --dry-run --limit 10 > /tmp/$s.json 2> /tmp/$s.err || echo "exit code $?"
